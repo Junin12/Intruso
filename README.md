@@ -84,3 +84,15 @@ Teste da integração com Firebase simulado: `python3 test/cloud_test.py`.
 ## App Android e monetização
 
 Há um projeto Android pronto em `android/` (WebView + AdMob + Google Play Billing) e o material da loja em `play-store/`. Passo a passo: `play-store/PUBLICAR.md`. Monetização: anúncio entre partidas (a cada 2, com intervalo mínimo), anúncio premiado (+30 XP, 3 por dia) e compras únicas (`remove_ads`, `avatar_pack`). Teste da lógica com ponte falsa: `python3 test/monet_test.py`. O projeto Android não foi compilado no ambiente de criação.
+
+<!-- manutencao:inicio -->
+## Manutenção (resumo)
+
+> Resumo para manter o app. Atualizado em 14/11/2026. Visão de todos os apps: https://wiapps.com.br/documentacao/ (com senha).
+
+- **O que faz:** Ache o intruso: todos recebem a mesma palavra secreta, menos um. Hoje o repositório guarda o app Android e a loja.
+- **No ar:** https://wiapps.com.br/intruso/
+- **Rodar no PC:** npm test (palavras, perfil e regras) · Build Android: copiar android/ para C:\dev, local.properties com barras normais, JBR 21.
+- **Publicar:** O jogo web é publicado pela Vila Sossego. Aqui: gerar APK/AAB (agente android-build) e enviar à Play.
+- **Chaves e senhas:** Firebase: configuração pública em `public/firebase-config.js`. `.env` local fora do Git. Android: `android/keystore.properties`, fora do Git (modelo em `keystore.properties.example`). Nunca coloque o valor de uma chave neste arquivo.
+<!-- manutencao:fim -->
