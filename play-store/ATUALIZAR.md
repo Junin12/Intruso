@@ -18,7 +18,7 @@ Essa chave não está neste computador. Procure onde você gerou a versão 1 (An
 1. Abra o Android Studio › File › Open › `C:\dev\intruso-android` (cópia sem acento no caminho, já com a versão nova).
 2. Build › Generate Signed App Bundle or APK › **Android App Bundle** › Next.
 3. Key store path: escolha o `.jks` da versão 1, digite as senhas e o alias › Next › **release** › Create.
-4. O arquivo sai em `C:\dev\intruso-android\app\release\app-release.aab`. Confira que é `versionCode 2` (já está no projeto).
+4. O arquivo sai em `C:\dev\intruso-android\app\release\app-release.aab`. Confira que é `versionCode 3` (já está no projeto).
 
 **Perdeu a chave?** Play Console › Intruso › Testar e lançar › Configuração › **Integridade do app** › Assinatura do app ›
 "Solicitar redefinição da chave de upload". Crie uma chave nova no Android Studio (passo 2, "Create new…"), exporte o certificado `.pem`
@@ -29,7 +29,7 @@ O app das pessoas continua funcionando: quem assina o app final é o Google (Pla
 1. https://play.google.com/console › **Intruso: jogo de festa**.
 2. Menu **Testar e lançar** › **Teste interno** (recomendado primeiro) › **Criar nova versão**.
 3. Em "App bundles", arraste o `app-release.aab`.
-4. **Nome da versão:** `2 (1.1.0)`. **Notas da versão:** copie o bloco "O que há de novo" de `TEXTOS-DA-LOJA.md`.
+4. **Nome da versão:** `3 (1.1.0)`. **Notas da versão:** copie o bloco "O que há de novo" de `TEXTOS-DA-LOJA.md`.
 5. **Próxima** › **Salvar e publicar**. Instale pelo link do teste interno e faça a lista do passo 4.
 6. Deu tudo certo? Na mesma versão, clique em **Promover versão › Produção** (ou crie a versão em Produção e envie o mesmo `.aab`)
    › Próxima › **Enviar para revisão**. A revisão leva de algumas horas a ~3 dias.
