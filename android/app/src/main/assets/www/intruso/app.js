@@ -160,7 +160,9 @@ function rankScreen() {
 saveProf();
 if (!Profile.unlocked(prof, myAvatar)) myAvatar = 0;
 
-const P = (id) => state.players.find((p) => p.id === id) || { id, name: '?', avatar: 0, score: 0 };
+const NINGUEM = 'ninguem';
+const P = (id) => state.players.find((p) => p.id === id) || { id, name: id === NINGUEM ? 'Ninguém' : '?', avatar: 0, score: 0 };
+const fora = (id) => !!(state && state.out && state.out.includes(id));   // eliminado nesta rodada
 const isHost = () => state.hostId === state.you;
 const isMyTurn = (s) => !!s && s.phase === 'clues' && s.role !== 'spectator' && s.order[s.turn % s.order.length] === s.you;
 const nz = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -171,7 +173,7 @@ const roomUrl = () => `${NO_APP ? SITE_INTRUSO : baseUrl()}?sala=${state.code}`;
 const linkDoJogo = () => (NO_APP ? LOJA_INTRUSO : baseUrl());
 
 function toast(msg, ok) {
-  toastEl.textContent = msg;
+  toastEl.textContent = I18N.tr(msg);
   toastEl.className = ok ? 'ok' : '';
   toastEl.hidden = false;
   clearTimeout(toastTimer);
@@ -295,7 +297,7 @@ function stepReveal() {
   rv.stage++;
   const { n } = rv;
   if (rv.stage <= n) { Snd.tick(rv.stage); rv.timer = setTimeout(stepReveal, 1000); }
-  else if (rv.stage === n + 1) { Snd.drum(); startSpin(); }
+  else if (rv.stage === n + 1) { Snd.drum(); if (state.impostorIds.length) startSpin(); else rv.timer = setTimeout(stepReveal, 1400); }
   else finishReveal();
   render();
 }
@@ -331,6 +333,7 @@ function finishReveal() {
 
 // O cúmplice vence junto com o intruso.
 function wonRound(s) {
+  if (!s.impostorIds.length) return s.result.votes[s.you] === NINGUEM;   // rodada sem intruso: acertou quem votou "ninguém"
   const wasImp = s.impostorIds.includes(s.you) || s.accompliceId === s.you;
   return s.result.impostorWins === wasImp;
 }
@@ -340,10 +343,11 @@ function creditRound(s) {
   if (ls.get('intruso-ult') === key) return null;       // já contado (reconexão)
   ls.set('intruso-ult', key);
   const r = s.result, wasImp = s.impostorIds.includes(s.you);
-  VilaPass.round(s.code, { wasImp, won: wonRound(s), votedRight: !!r.votes[s.you] && s.impostorIds.includes(r.votes[s.you]) });
+  const certo = s.impostorIds.length ? !!r.votes[s.you] && s.impostorIds.includes(r.votes[s.you]) : r.votes[s.you] === NINGUEM;
+  VilaPass.round(s.code, { wasImp, won: wonRound(s), votedRight: certo });
   const g = Profile.onRound(prof, {
     won: wonRound(s), wasImp, duo: s.impostorCount === 2,
-    votedRight: !!r.votes[s.you] && s.impostorIds.includes(r.votes[s.you]), guessed: wasImp && r.reason === 'guessed',
+    votedRight: certo, guessed: wasImp && r.reason === 'guessed',
   });
   saveProf();
   return g;
@@ -452,10 +456,20 @@ function settingsPanel(withTotal) {
   const few = s.players.length < s.accompliceFrom;
   return h('div', { class: 'stack' },
     withTotal ? settingRow('Tamanho da partida', 'total', o.total, s.settings.total, (v) => `${v} rodadas`, ed) : null,
-    withTotal ? settingRow('Modo de jogo', 'mode', o.mode, s.settings.mode, (v) => (v ? 'Palavra parecida' : 'Clássico'), ed) : null,
-    withTotal ? h('p', { class: 'hint' }, s.settings.mode
-      ? 'O intruso recebe uma palavra parecida, não a mesma. Ele pode nem perceber que é o intruso.'
-      : 'O intruso não recebe palavra nenhuma, só a categoria.') : null,
+    withTotal && o.lang ? settingRow('🌐 Idioma das palavras', 'lang', o.lang, s.settings.lang || 'pt', (v) => ({ pt: 'Português', en: 'English', es: 'Español' })[v], ed) : null,
+    withTotal ? settingRow('Modo de jogo', 'mode', o.mode, s.settings.mode, (v) => ['Clássico', 'Palavra parecida', 'Pergunta diferente'][v], ed) : null,
+    withTotal ? h('p', { class: 'hint' }, [
+      'O intruso não recebe palavra nenhuma, só a categoria.',
+      'O intruso recebe uma palavra parecida, não a mesma. Ele pode nem perceber que é o intruso.',
+      'Todo mundo responde a mesma pergunta, menos o intruso, que recebe outra parecida. Ache a resposta que não combina!'][s.settings.mode] || '') : null,
+    withTotal && o.branco && s.settings.mode === 1 ? settingRow('🫥 Sem-Palavra', 'branco', o.branco, s.settings.branco, (v) => (v ? 'Ligado' : 'Desligado'), ed) : null,
+    withTotal && o.branco && s.settings.mode === 1 ? h('p', { class: 'hint' }, `Com ${5} ou mais: além do intruso da palavra parecida, entra um Sem-Palavra, que não recebe nada e precisa se misturar.`) : null,
+    withTotal && o.elim ? settingRow('🚪 Eliminação', 'elim', o.elim, s.settings.elim, (v) => (v ? 'Ligada' : 'Desligada'), ed) : null,
+    withTotal && o.elim && s.settings.elim ? h('p', { class: 'hint' }, 'O mais votado sai e a rodada continua, com mais dicas, até pegarem todos os intrusos ou eles dominarem a mesa.') : null,
+    withTotal && o.nenhum && !s.settings.elim ? settingRow('👻 Pode não ter intruso', 'nenhum', o.nenhum, s.settings.nenhum, (v) => (v ? 'Ligado' : 'Desligado'), ed) : null,
+    withTotal && o.nenhum && s.settings.nenhum && !s.settings.elim ? h('p', { class: 'hint' }, 'De vez em quando ninguém é o intruso! Dá para votar em "Ninguém". Paranoia garantida.') : null,
+    withTotal && o.lista && s.settings.mode !== 2 ? settingRow('📋 Palavras possíveis', 'lista', o.lista, s.settings.lista, (v) => (v ? 'Mostrar' : 'Esconder'), ed) : null,
+    withTotal && o.lista && s.settings.lista && s.settings.mode !== 2 ? h('p', { class: 'hint' }, 'Todo mundo vê 12 palavras, e a certa está no meio. O intruso tem mais chance de chutar: as dicas precisam ser mais espertas.') : null,
     withTotal ? settingRow('👨‍👩‍👧 Modo Família', 'familia', o.familia, s.settings.familia, (v) => (v ? 'Ligado' : 'Desligado'), ed) : null,
     withTotal && s.settings.familia ? h('p', { class: 'hint' }, 'Para todas as idades: sem as categorias de bebidas e de memes, e prendas de família.') : null,
     withTotal ? settingRow('✏️ Tipo de dica', 'draw', o.draw, s.settings.draw, (v) => (v ? 'Desenho' : 'Palavra'), ed) : null,
@@ -481,7 +495,32 @@ function spectatorNote() {
     : null;
 }
 
-function ipLabel(n) { return n === 2 ? 'Há 2 intrusos nesta rodada' : 'Há 1 intruso nesta rodada'; }
+function ipLabel(n) {
+  if (state && state.maybeNone) return n === 2 ? 'Pode ter 2 intrusos… ou nenhum 👀' : 'Pode ter 1 intruso… ou nenhum 👀';
+  if (state && state.hasBranco) return 'Há 2 intrusos: um com palavra parecida e um Sem-Palavra';
+  return n === 2 ? 'Há 2 intrusos nesta rodada' : 'Há 1 intruso nesta rodada';
+}
+
+// Palavras possíveis (ajuste "lista"): todo mundo vê; o intruso usa para chutar
+function possivelPanel(acao) {
+  const s = state;
+  if (!s.possible || !s.possible.length) return null;
+  return h('section', { class: 'panel flat', 'data-key': 'possible' }, h('h2', {}, acao ? 'Qual é a palavra?' : '📋 Palavras possíveis'),
+    h('div', { class: 'chips', 'data-raw': '' }, s.possible.map((w) => acao
+      ? h('button', { class: 'chip', type: 'button', 'data-act': 'chute', 'data-v': w, 'data-key': 'p' + w }, w)
+      : h('span', { class: 'fact', 'data-key': 'p' + w }, w))),
+    acao ? null : h('p', { class: 'hint' }, 'A palavra certa está nesta lista. O intruso também vê!'));
+}
+
+// Eliminação: quem saiu na última votação
+function eliminadoBanner() {
+  const s = state, lo = s.lastOut;
+  if (!lo || s.phase !== 'clues') return null;
+  if (!lo.id) return h('div', { class: 'panel note', role: 'status', 'data-key': 'lo' }, h('b', {}, 'Empate! Ninguém saiu.'), h('p', {}, 'Mais uma volta de dicas.'));
+  return h('div', { class: 'panel note', role: 'status', 'data-key': 'lo' }, av(P(lo.id).avatar, 44),
+    h('b', {}, `${P(lo.id).name} foi eliminado${lo.id === s.you ? ' (você)' : ''}`),
+    h('p', {}, lo.imp ? (lo.branco ? 'Era o Sem-Palavra! Mas ainda tem intruso na mesa…' : 'Era um intruso! Mas ainda tem outro…') : 'Era inocente 😬 Mais uma volta de dicas.'));
+}
 
 // ---------- telas ----------
 function homeScreen() {
@@ -511,10 +550,10 @@ function homeScreen() {
     h('button', { class: 'btn', type: 'button', 'data-act': 'local' }, 'Jogar em 1 celular só'),
     h('p', { class: 'hint light' }, NO_APP ? 'Todo mundo na mesma roda: o celular passa de mão em mão. Funciona sem internet.' : 'Todo mundo na mesma roda: o celular passa de mão em mão.'),
     appBanner(),
-    VilaPass.panel(),
-    NO_APP ? null : h('a', { class: 'other', href: '../cara-de-pau/' }, h('span', { class: 'oe' }, '🤥'),
+    I18N.lang === 'pt' ? VilaPass.panel() : null,   // a Vila só existe em português
+    NO_APP || I18N.lang !== 'pt' ? null : h('a', { class: 'other', href: '../cara-de-pau/' }, h('span', { class: 'oe' }, '🤥'),
       h('span', {}, h('small', {}, 'Também na Vila Sossego'), h('b', {}, 'Cara de Pau')), h('span', { class: 'vp-go' }, '→')),
-    NO_APP ? null : h('a', { class: 'other', href: '../ninguem-dorme/' }, h('span', { class: 'oe' }, '🌙'),
+    NO_APP || I18N.lang !== 'pt' ? null : h('a', { class: 'other', href: '../ninguem-dorme/' }, h('span', { class: 'oe' }, '🌙'),
       h('span', {}, h('small', {}, 'Também na Vila Sossego'), h('b', {}, 'Ninguém Dorme')), h('span', { class: 'vp-go' }, '→')));
 }
 
@@ -582,7 +621,7 @@ function lobbyScreen() {
         h('p', { class: 'hint' }, 'A foto fica só nesta sala, enquanto ela existir. Ninguém guarda.')) : null,
       host ? h('button', { class: 'btn', type: 'button', 'data-act': 'addBot', disabled: s.players.length >= 10 }, '🤖 Chamar um bot') : null,
       host && need > 0 ? h('p', { class: 'sub' }, 'Sem gente suficiente? Chame bots e jogue agora.') : null),
-    NO_APP ? null : h('div', { class: 'two' },
+    NO_APP || I18N.lang !== 'pt' ? null : h('div', { class: 'two' },
       h('button', { class: 'btn', type: 'button', 'data-act': 'tv' }, '📺 Telão'),
       h('button', { class: `btn${s.festa ? ' good' : ''}`, type: 'button', 'data-act': 'festa', disabled: !host }, s.festa ? '🎉 Festa ligada' : '🎉 Noite de Festa')),
     showTv && !NO_APP ? h('section', { class: 'panel flat tvinfo', 'data-key': 'tvinfo' }, h('h2', {}, '📺 Jogar no telão'),
@@ -641,9 +680,9 @@ function introScreen() {
   return h('div', { class: 'screen intro', 'data-screen': 'intro' },
     h('div', { class: 'hero' }, h('p', { class: 'sub' }, `Rodada ${s.matchRound} de ${s.settings.total}`), h('h1', {}, zero ? 'Todo mundo zerado' : 'Placar')),
     h('section', { class: 'panel' }, scoreRows(null)),
-    h('p', { class: 'sub' }, `Categoria: ${s.wordCategory}. ${ipLabel(s.impostorCount)}.`
-      + (s.similar ? ' Modo palavra parecida: o intruso recebeu outra palavra e pode nem saber que é ele.' : '')
-      + (s.hasAccomplice ? ' Tem um cúmplice na mesa.' : '') + ' Em instantes você vê seu papel, em segredo.'),
+    h('p', { class: 'sub' }, s.pergunta ? 'Pergunta diferente: todo mundo responde, mas o intruso recebeu outra pergunta. ' : `Categoria: ${s.wordCategory}. `, `${ipLabel(s.impostorCount)}.`,
+      s.similar ? ' Modo palavra parecida: o intruso recebeu outra palavra e pode nem saber que é ele.' : null,
+      s.hasAccomplice ? ' Tem um cúmplice na mesa.' : null, ' Em instantes você vê seu papel, em segredo.'),
     spectatorNote(),
     h('div', { class: 'count', 'aria-hidden': 'true' }, h('i', { style: `--dur:${introDur}ms` })),
     isHost() ? h('button', { class: 'btn ghost', type: 'button', 'data-act': 'skip' }, 'Começar agora') : null);
@@ -662,15 +701,27 @@ function roleCard() {
       h('span', { class: 'hint' }, 'Categoria: ' + s.wordCategory),
       h('span', { class: 'big' }, 'Você é o cúmplice'),
       h('span', { class: 'hint' }, (s.knownImpostors.length > 1 ? 'Os intrusos são ' : 'O intruso é ') + names + '. A palavra é'),
-      h('span', { class: 'big' }, s.word),
+      h('span', { class: 'big', 'data-raw': '' }, s.word),
       h('span', { class: 'hint' }, 'Ajude a despistar sem se entregar. Toque para esconder'));
+  }
+  if (s.branco) {
+    return h('button', { type: 'button', class: 'role show imp', 'data-act': 'toggleRole', 'aria-label': 'Esconder meu papel' },
+      h('span', { class: 'hint' }, 'Categoria: ' + s.wordCategory),
+      h('span', { class: 'big' }, 'Você é o Sem-Palavra 🫥'),
+      h('span', { class: 'hint' }, 'Ninguém te deu palavra. Escute as dicas, se misture e tente adivinhar. Toque para esconder'));
+  }
+  if (s.pergunta && s.role !== 'impostor') {
+    return h('button', { type: 'button', class: 'role show crew', 'data-act': 'toggleRole', 'aria-label': 'Esconder minha pergunta' },
+      h('span', { class: 'hint' }, 'Sua pergunta'),
+      h('span', { class: 'big pergunta', 'data-raw': '' }, s.word),
+      h('span', { class: 'hint' }, 'O intruso recebeu outra pergunta parecida. Pode ser você! Toque para esconder'));
   }
   const partner = imp && s.partnerIds && s.partnerIds.length ? `Seu parceiro: ${s.partnerIds.map((id) => P(id).name).join(', ')}` : null;
   return h('button', { type: 'button', class: 'role show ' + (imp ? 'imp' : 'crew'), 'data-act': 'toggleRole', 'aria-label': 'Esconder meu papel' },
     h('span', { class: 'hint' }, 'Categoria: ' + s.wordCategory),
     imp ? [h('span', { class: 'big' }, s.impostorCount === 2 ? 'Você é um dos 2 intrusos' : 'Você é o intruso'),
       h('span', { class: 'hint' }, partner || 'Descubra a palavra sem se entregar')]
-      : [h('span', { class: 'hint' }, 'A palavra é'), h('span', { class: 'big' }, s.word),
+      : [h('span', { class: 'hint' }, 'A palavra é'), h('span', { class: 'big', 'data-raw': '' }, s.word),
         s.similar ? h('span', { class: 'hint' }, 'O intruso recebeu uma palavra parecida. Pode ser você!') : null],
     h('span', { class: 'hint' }, 'Toque para esconder'));
 }
@@ -715,48 +766,57 @@ const desenhoTexto = () => tracos.filter((t) => t.length > 1).map((t) => t.map((
 
 function cluesScreen() {
   const s = state, n = s.order.length, idx = s.turn % n, cur = s.order[idx], mine = isMyTurn(s);
-  const volta = Math.floor(s.turn / n) + 1;
+  const volta = Math.floor(s.turn / n) + 1, laps = s.laps || 2, perg = !!s.pergunta;
   return h('div', { class: 'screen clues', 'data-screen': 'clues' },
     spectatorNote(),
-    roleCard(),
+    eliminadoBanner(),
+    fora(s.you) ? h('div', { class: 'panel note', role: 'status' }, h('b', {}, 'Você foi eliminado nesta rodada.'), h('p', {}, 'Assista e torça: na próxima rodada você volta.')) : null,
+    fora(s.you) ? null : roleCard(),
     ouvir(),
     h('div', { class: 'strip', role: 'group', 'aria-label': 'Ordem das dicas' }, s.order.map((id, i) =>
       h('div', { class: 'sp' + (i === idx ? ' now' : i < idx ? ' done' : ''), 'data-key': id }, av(P(id).avatar, 42)))),
     h('div', { class: 'turn' + (mine ? ' mine' : ''), role: 'status' },
-      mine ? 'Sua vez de dar uma dica' : `Vez de ${P(cur).name}`, h('small', {}, `Volta ${volta} de ${s.laps} · ${ipLabel(s.impostorCount)}`),
+      mine ? (perg ? 'Sua vez de responder' : 'Sua vez de dar uma dica') : `Vez de ${P(cur).name}`,
+      h('small', {}, laps > 1 ? `Volta ${volta} de ${laps} · ` : s.voltas ? 'Nova volta · ' : null, ipLabel(s.impostorCount)),
       timerBar('Tempo para a dica')),
     mine && s.settings.draw ? padDesenho() : mine ? h('form', { class: 'panel', 'data-form': 'clue' },
-      h('div', {}, h('label', { for: 'dica' }, 'Sua dica (uma palavra)'),
-        h('input', { id: 'dica', maxlength: 24, autocomplete: 'off', placeholder: s.role === 'impostor' ? 'Disfarce bem' : 'Algo que lembre a palavra' })),
-      h('button', { class: 'btn primary', type: 'submit' }, 'Enviar dica', icon('send'))) : null,
-    s.clues.length ? h('div', { class: 'clues' }, s.clues.map((c, i) =>
+      h('div', {}, h('label', { for: 'dica' }, perg ? 'Sua resposta (curta)' : 'Sua dica (uma palavra)'),
+        h('input', { id: 'dica', maxlength: perg ? 40 : 24, autocomplete: 'off', placeholder: perg ? 'Responda sem entregar a pergunta' : s.role === 'impostor' ? 'Disfarce bem' : 'Algo que lembre a palavra' })),
+      h('button', { class: 'btn primary', type: 'submit' }, perg ? 'Enviar resposta' : 'Enviar dica', icon('send'))) : null,
+    possivelPanel(false),
+    s.clues.length ? h('div', { class: 'clues', 'data-raw': '' }, s.clues.map((c, i) =>
       h('div', { class: 'bub', 'data-key': 'b' + i }, av(P(c.pid).avatar, 40), h('div', { class: 'txt' }, h('small', {}, P(c.pid).name),
         c.draw ? rabisco(c.draw) : h('b', {}, c.text))))) : null);
 }
 
 function voteScreen() {
   const s = state, spec = s.role === 'spectator';
-  const online = s.players.filter((p) => p.online && !p.waiting).length;
+  const online = s.players.filter((p) => p.online && !p.waiting && !fora(p.id)).length;
+  const out = fora(s.you);
   const clueOf = (id) => s.clues.filter((c) => c.pid === id && c.text !== '—' && c.text !== '⏰').map((c) => c.text).join(', ');
   return h('div', { class: 'screen vote', 'data-screen': 'vote' },
     h('div', { class: 'hero' }, h('h1', {}, s.impostorCount === 2 ? 'Quem são os intrusos?' : 'Quem é o intruso?'),
       h('p', { class: 'sub' }, s.impostorCount === 2 ? 'São 2 intrusos: vote em quem você mais suspeita. Para vencer, a sala precisa pegar os dois.'
-        : 'Conversem e votem. Dá para mudar o voto até todos votarem.'), timerBar('Tempo para votar')),
+        : s.voltas ? 'Mais uma votação: o mais votado sai.' : 'Conversem e votem. Dá para mudar o voto até todos votarem.'), timerBar('Tempo para votar')),
     spectatorNote(),
-    spec ? null : h('section', {},
+    out ? h('div', { class: 'panel note', role: 'status' }, h('b', {}, 'Você foi eliminado nesta rodada.'), h('p', {}, 'Dá para conversar, mas não votar.')) : null,
+    possivelPanel(false),
+    spec || out ? null : h('section', {},
       h('h2', {}, `Seu voto (${s.voted.length} de ${online} já votaram)`),
-      h('div', { class: 'vgrid' }, s.players.filter((p) => p.id !== s.you && !p.waiting).map((p) =>
+      h('div', { class: 'vgrid' }, s.players.filter((p) => p.id !== s.you && !p.waiting && !fora(p.id)).map((p) =>
         h('button', { type: 'button', class: 'vcard', 'data-act': 'vote', 'data-id': p.id, 'aria-pressed': String(s.myVote === p.id), 'data-key': p.id },
-          h('span', { class: 'tick' }, icon('check')), av(p.avatar, 64), h('span', { class: 'nm' }, p.name), h('small', {}, clueOf(p.id)))))),
+          h('span', { class: 'tick' }, icon('check')), av(p.avatar, 64), h('span', { class: 'nm' }, p.name), h('small', { 'data-raw': '' }, clueOf(p.id)))),
+        s.maybeNone ? h('button', { type: 'button', class: 'vcard', 'data-act': 'vote', 'data-id': NINGUEM, 'aria-pressed': String(s.myVote === NINGUEM), 'data-key': NINGUEM },
+          h('span', { class: 'tick' }, icon('check')), h('span', { class: 'ninguem', 'aria-hidden': 'true' }, '👻'), h('span', { class: 'nm' }, 'Ninguém'), h('small', {}, 'Não tem intruso!')) : null)),
     reactionBar(),
     h('section', { class: 'panel' },
       h('h2', {}, 'Conversa'),
-      h('div', { class: 'chat', 'aria-live': 'polite' }, s.chat.map((m, i) =>
+      h('div', { class: 'chat', 'aria-live': 'polite', 'data-raw': '' }, s.chat.map((m, i) =>
         h('div', { class: 'msg', 'data-key': 'm' + i }, av(P(m.pid).avatar, 26), h('p', {}, h('b', {}, P(m.pid).name + ' '), m.text)))),
       spec ? null : h('form', { class: 'form-row', 'data-form': 'chat' },
         h('input', { id: 'msg', maxlength: 120, autocomplete: 'off', placeholder: 'Escreva algo', 'aria-label': 'Mensagem para o grupo' }),
         h('button', { class: 'btn', type: 'submit', 'aria-label': 'Enviar mensagem' }, icon('send')))),
-    roleCard());
+    out ? null : roleCard());
 }
 
 function guessScreen() {
@@ -775,7 +835,8 @@ function guessScreen() {
       h('p', {}, `A categoria é ${s.wordCategory}. Acerte a palavra secreta e vença mesmo assim.`), timerBar('Tempo do palpite'),
       h('div', { style: 'width:100%;text-align:left' }, h('label', { for: 'palpite' }, 'Seu palpite'),
         h('input', { id: 'palpite', maxlength: 40, autocomplete: 'off' })),
-      h('button', { class: 'btn primary', type: 'submit' }, 'Chutar')));
+      h('button', { class: 'btn primary', type: 'submit' }, 'Chutar')),
+    possivelPanel(true));
 }
 
 function gainPanel(g, title) {
@@ -803,27 +864,36 @@ function resultScreen() {
           h('div', { class: 'tally spin' }, (R.spinIds || []).map((id, i) => h('div', {
             class: 'tcell' + (R.spinIds && i === (R.spin || 0) % R.spinIds.length ? (R.landed ? ' spot landed' : ' spot') : ''), 'data-key': id },
             av(P(id).avatar, 56), h('span', { class: 'nm' }, P(id).name)))),
-          h('p', { class: 'lastvote' }, R.landed ? (s.impostorCount === 2 ? 'E tem mais um…' : 'Achamos!') : ' '))
+          h('p', { class: 'lastvote' }, !s.impostorIds.length ? 'Ninguém! Não tinha intruso 😱' : R.landed ? (s.impostorCount === 2 ? 'E tem mais um…' : 'Achamos!') : ' '))
         : h('section', { class: 'panel' },
           h('div', { class: 'tally' }, s.players.filter((p) => !p.waiting).map((p) => h('div', { class: 'tcell' + (counts[p.id] ? ' has' : ''), 'data-key': p.id },
-            av(p.avatar, 56), h('span', { class: 'nm' }, p.name), h('b', { class: 'cnt' }, counts[p.id] || 0)))),
+            av(p.avatar, 56), h('span', { class: 'nm' }, p.name), h('b', { class: 'cnt' }, counts[p.id] || 0))),
+            s.maybeNone || counts[NINGUEM] ? h('div', { class: 'tcell' + (counts[NINGUEM] ? ' has' : ''), 'data-key': NINGUEM },
+              h('span', { class: 'ninguem', 'aria-hidden': 'true' }, '👻'), h('span', { class: 'nm' }, 'Ninguém'), h('b', { class: 'cnt' }, counts[NINGUEM] || 0)) : null),
           last ? h('p', { class: 'lastvote', 'data-key': 'lv' + shown }, h('b', {}, P(last[0]).name), ' votou em ', h('b', {}, P(last[1]).name)) : h('p', { class: 'lastvote' }, ' ')),
       h('button', { class: 'btn ghost', type: 'button', 'data-act': 'skipReveal' }, 'Pular suspense'));
   }
   const spec = s.role === 'spectator';
   const iWon = !spec && wonRound(s);
   const acc = r.accompliceId ? P(r.accompliceId) : null;
+  const sem = !s.impostorIds.length;
   const why = { escaped: s.impostorCount === 2 ? 'Os intrusos escaparam da votação.' : 'O intruso escapou da votação.',
-    guessed: 'Descobertos, mas acertaram a palavra.', caught: s.impostorCount === 2 ? 'Os dois intrusos foram pegos e erraram a palavra.' : 'O intruso foi pego e errou a palavra.' }[r.reason];
+    guessed: 'Descobertos, mas acertaram a palavra.',
+    caught: s.pergunta ? 'O intruso foi pego! A resposta dele não combinou.' : s.impostorCount === 2 ? 'Os dois intrusos foram pegos e erraram a palavra.' : 'O intruso foi pego e errou a palavra.',
+    none: 'Não tinha intruso, e a mesa percebeu! Quem votou "Ninguém" leva +2.',
+    paranoia: 'Não tinha intruso nenhum… mas a paranoia venceu 😂 Quem votou "Ninguém" leva +2.' }[r.reason];
   const guesses = Object.entries(r.guesses);
   return h('div', { class: 'screen result', 'data-screen': 'result' },
     h('div', { class: 'banner ' + (spec ? 'win' : iWon ? 'win' : 'lose') }, spec ? 'Fim da rodada' : iWon ? 'Você venceu!' : 'Você perdeu'),
     h('section', { class: 'reveal' },
-      h('p', { class: 'sub' }, s.impostorCount === 2 ? 'Os intrusos eram' : 'O intruso era'),
-      h('div', { class: 'faces' }, s.impostorIds.map((id) => h('div', { class: 'face', 'data-key': id }, av(P(id).avatar, s.impostorCount === 2 ? 96 : 116), h('p', { class: 'who' }, P(id).name)))),
+      h('p', { class: 'sub' }, sem ? 'Nesta rodada…' : s.impostorCount === 2 ? 'Os intrusos eram' : 'O intruso era'),
+      sem ? h('p', { class: 'big-none' }, '👻 Ninguém era o intruso!') : null,
+      h('div', { class: 'faces' }, s.impostorIds.map((id) => h('div', { class: 'face', 'data-key': id }, av(P(id).avatar, s.impostorCount === 2 ? 96 : 116),
+        h('p', { class: 'who' }, P(id).name + (id === s.brancoId ? ' 🫥 Sem-Palavra' : ''))))),
       acc ? h('p', { class: 'sub acc-line' }, av(acc.avatar, 34), `O cúmplice era ${acc.name}`) : null,
-      h('div', { class: 'facts' }, h('span', { class: 'fact' }, (s.altWord ? 'Palavra da turma: ' : 'Palavra: ') + s.word),
-        s.altWord ? h('span', { class: 'fact' }, 'Palavra do intruso: ' + s.altWord) : null,
+      h('div', { class: 'facts' }, h('span', { class: 'fact' }, (s.pergunta ? (sem ? 'Pergunta: ' : 'Pergunta da turma: ') : s.altWord && !sem ? 'Palavra da turma: ' : 'Palavra: ') + s.word),
+        s.altWord && !sem ? h('span', { class: 'fact' }, (s.pergunta ? 'Pergunta do intruso: ' : 'Palavra do intruso: ') + s.altWord) : null,
+        (r.out || []).length ? h('span', { class: 'fact' }, 'Eliminados: ' + r.out.map((id) => P(id).name).join(', ')) : null,
         guesses.map(([pid, g]) => h('span', { class: 'fact ' + (nz(g) === nz(s.word) ? 'ok' : 'no'), 'data-key': 'g' + pid }, `Palpite de ${P(pid).name}: ${g}`))),
       h('p', { class: 'sub' }, why)),
     votes.length ? h('section', { class: 'panel flat' }, h('h2', {}, 'Votos'),
@@ -866,6 +936,7 @@ function festaPlacar() {
       h('div', { class: 'rname' }, h('span', { class: 'nm' }, p.name)), h('b', { class: 'pts' }, `${p.pontos}`)))));
 }
 function prendaPanel() {
+  if (I18N.lang !== 'pt') return null;   // as prendas só existem em português
   const pr = state.prenda;
   return h('section', { class: 'panel prenda', 'data-key': 'prenda' },
     pr ? [h('small', {}, '🎲 Prenda'), h('b', {}, `${pr.para}:`), h('p', {}, pr.texto)] : h('p', { class: 'hint' }, 'Quem ficou em último paga prenda? 😏'),
@@ -911,7 +982,7 @@ function finalScreen() {
     prendaPanel(),
     festaNext(),
     gainPanel(matchGain, 'Seu progresso na partida'),
-    VilaPass.panel(),
+    I18N.lang === 'pt' ? VilaPass.panel() : null,
     shopSection(),
     h('div', { class: 'two' },
       h('button', { class: 'btn wa', type: 'button', 'data-act': 'whatsapp' }, 'WhatsApp'),
@@ -926,7 +997,8 @@ const SCREENS = { lobby: lobbyScreen, intro: introScreen, clues: cluesScreen, vo
 function buildHeader() {
   const t = h('header', { id: 'top', class: 'top' });
   const snd = h('button', { 'data-key': 'snd', class: 'iconbtn', type: 'button', 'data-act': 'sound', 'aria-label': Snd.muted ? 'Ligar som' : 'Desligar som' }, icon(Snd.muted ? 'mute' : 'sound'));
-  if (!state) { t.append(h('span', {}), h('div', { class: 'r' }, h('button', { 'data-key': 'aa', class: 'iconbtn', type: 'button', 'data-act': 'letra', 'aria-label': 'Letra grande' }, 'Aa'), snd)); return t; }
+  const idioma = h('button', { 'data-key': 'lang', class: 'iconbtn lang', type: 'button', 'data-act': 'idioma', 'aria-label': 'Trocar idioma', 'data-raw': '' }, I18N.lang.toUpperCase());
+  if (!state) { t.append(h('span', {}), h('div', { class: 'r' }, idioma, h('button', { 'data-key': 'aa', class: 'iconbtn', type: 'button', 'data-act': 'letra', 'aria-label': 'Letra grande' }, 'Aa'), snd)); return t; }
   t.append(
     h('button', { class: 'pill', 'data-key': 'room', type: 'button', 'data-act': 'copy', 'aria-label': 'Copiar link da sala' }, 'Sala', h('b', {}, state.code)),
     h('div', { class: 'r' },
@@ -938,9 +1010,9 @@ function buildHeader() {
 }
 
 function render() {
-  morph(document.getElementById('top'), buildHeader());
-  const next = state ? SCREENS[state.phase]()
-    : (tab === 'profile' ? profileScreen() : tab === 'rank' ? rankScreen() : tab === 'local' ? localScreen() : homeScreen());
+  morph(document.getElementById('top'), I18N.traduzir(buildHeader()));
+  const next = I18N.traduzir(state ? SCREENS[state.phase]()
+    : (tab === 'profile' ? profileScreen() : tab === 'rank' ? rankScreen() : tab === 'local' ? localScreen() : homeScreen()));
   const cur = view.firstElementChild;
   if (!cur || cur.getAttribute('data-screen') !== next.getAttribute('data-screen')) view.replaceChildren(next);
   else { syncAttrs(cur, next); morph(cur, next); }
@@ -966,6 +1038,7 @@ async function enter(path, body) {
     session = { code: r.code, pid: r.pid };
     ls.set('intruso-sessao', JSON.stringify(session));
     connect();
+    if (path === 'api/create' && I18N.lang !== 'pt') act('settings', { key: 'lang', value: I18N.lang });   // palavras no idioma de quem criou
   } catch { /* o aviso já foi mostrado */ }
 }
 
@@ -1032,12 +1105,15 @@ const ACT = {
   tv: () => { showTv = !showTv; render(); },
   festa: () => act('festa'),
   prenda: () => act('prenda'),
+  // 🌐 idioma das telas (pt → en → es); a sala nova já nasce com as palavras nesse idioma
+  idioma: () => { I18N.set(I18N.proximo()); location.reload(); },
   letra: () => { const on = !grande(); document.documentElement.classList.toggle('grande', on); ls.set('vila-letra', on ? '1' : '0'); render(); },
   limparPad: () => { const c = document.querySelector('canvas.pad'); if (c) { c.getContext('2d').clearRect(0, 0, c.width, c.height); tracos = []; traco = []; } },
   ouvir: () => {
     const s = state;
-    const txt = s.role === 'impostor' ? `Você é o intruso. A categoria é ${s.wordCategory}.` : `A palavra é ${s.word}. Categoria ${s.wordCategory}.`;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR'; u.rate = 0.9; u.volume = 0.6; speechSynthesis.speak(u); } catch { /* sem voz */ }
+    const txt = s.branco ? `Você é o Sem-Palavra. A categoria é ${s.wordCategory}.` : s.pergunta ? `Sua pergunta: ${s.word}`
+      : s.role === 'impostor' ? `Você é o intruso. A categoria é ${s.wordCategory}.` : `A palavra é ${s.word}. Categoria ${s.wordCategory}.`;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = ({ en: 'en-US', es: 'es-ES' })[s.settings.lang] || 'pt-BR'; u.rate = 0.9; u.volume = 0.6; speechSynthesis.speak(u); } catch { /* sem voz */ }
   },
   proximo: async (el) => {
     let r;
@@ -1056,6 +1132,7 @@ const ACT = {
   }, () => toast('Sem anúncio disponível agora. Tente de novo em instantes.')),
   toggleRole: () => { secretShown = !secretShown; render(); },
   vote: (el) => act('vote', { target: el.dataset.id }),
+  chute: (el) => act('guess', { text: el.dataset.v }),
   react: (el) => act('react', { emoji: el.dataset.e }),
   skipReveal: () => { finishReveal(); render(); },
   whatsapp: () => { const u = Share.whatsappUrl(summaryText(state)); if (!Monet.openUrl(u)) window.open(u, '_blank', 'noopener'); },
@@ -1068,7 +1145,7 @@ const ACT = {
   local: () => { tab = 'local'; window.scrollTo(0, 0); render(); },
   home: () => { tab = 'home'; window.scrollTo(0, 0); render(); },
   leave: () => {
-    if (state && state.phase !== 'lobby' && state.phase !== 'final' && !confirm('Sair da sala? Você deixa esta partida.')) return;
+    if (state && state.phase !== 'lobby' && state.phase !== 'final' && !confirm(I18N.tr('Sair da sala? Você deixa esta partida.'))) return;
     const wasFinal = state && state.phase === 'final';
     leave();
     if (wasFinal) Monet.afterMatch();

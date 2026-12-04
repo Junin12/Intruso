@@ -18,17 +18,23 @@ COMO FUNCIONA
 
 JEITOS DE JOGAR
 • Cada um no seu celular, de 3 a 10 jogadores
+• Pergunta diferente: todo mundo responde a mesma pergunta, menos o intruso
+• Eliminação: o mais votado sai e a rodada continua até pegarem o intruso
+• Sem-Palavra: um segundo intruso que não recebe nada e precisa se misturar
+• Pode não ter intruso: às vezes ninguém é… e a paranoia toma conta
 • 1 celular só: passa de mão em mão e funciona sem internet
 • Mímica: ninguém fala, todo mundo imita (ótimo com criança)
 • Dica desenhada: rabisque a dica na tela em vez de escrever
 • Palavra parecida: o intruso recebe outra palavra e pode nem saber que é ele
 • Cúmplice, dois times e 2 intrusos em salas grandes
 • Modo Família: sem bebidas e memes, para todas as idades
-• Poucos amigos agora? Chame bots e jogue na hora
+• Poucos amigos agora? Chame bots que conversam, acusam e se defendem
 
 RECURSOS
 • 3.300 palavras em 22 categorias: comidas, animais, futebol, novelas e TV, música brasileira, anos 90 e 2000, internet e memes e muito mais
 • Lista personalizada: coloque apelidos e piadas internas da turma
+• Palavras possíveis: mostre 12 opções e deixe o jogo mais estratégico
+• Em português, inglês e espanhol
 • Partidas de 5, 10 ou 20 rodadas, com pódio, prêmios da noite e prendas para quem perde
 • Use sua foto no lugar do personagem
 • Nível, XP, conquistas, desafio diário e 20 personagens (8 exclusivos para liberar jogando)
@@ -43,8 +49,10 @@ As salas com cada um no seu celular precisam de internet. O modo 1 celular funci
 
 **O que há de novo (versão 1.1.0, até 500 caracteres):**
 
-• Abre na hora: o jogo agora vem dentro do app
-• Modo 1 celular funciona sem internet
+• Novos modos: Pergunta diferente, Eliminação, Sem-Palavra e "pode não ter intruso"
+• Bots que conversam e se defendem
+• Inglês e espanhol
+• Abre na hora e o modo 1 celular funciona sem internet
 • Toque no link de convite e entre direto na sala pelo app
 • Foto no lugar do personagem e vídeo da noite funcionando no app
 • Botão voltar fecha janelas em vez de sair do jogo
@@ -57,3 +65,58 @@ As salas com cada um no seu celular precisam de internet. O modo 1 celular funci
 **Tags sugeridas:** jogo de festa, multijogador, palavras, blefe, amigos
 **Classificação etária:** responda o questionário do Play Console (o jogo não tem violência, apostas nem conteúdo adulto; tem chat de texto entre jogadores e compras no app, informe isso).
 **Política de privacidade (URL):** https://wiapps.com.br/intruso/privacidade.html (depois de subir a pasta `site-wiapps/intruso`); enquanto isso, https://vila-sossego.onrender.com/intruso/privacidade.html também é só do Intruso.
+
+
+---
+
+## English (en-US) — Play Console › Store listing › Add translation
+
+**Title:** Intruso: Party Impostor Game
+
+**Short description:** Everyone gets the same word except the impostor. Find out who's bluffing!
+
+**Full description:**
+
+Gather your friends and find out who's bluffing! Each on your own phone, or everyone on one phone passed around.
+
+Each round everyone gets the same secret word except the impostor, who only knows the category. Give clues, talk it over and vote. Best bluffer wins.
+
+WAYS TO PLAY
+• Each on their own phone, 3 to 10 players
+• One phone, passed around — works offline
+• Different question: everyone answers the same question except the impostor
+• Elimination: the most voted is out and the round goes on
+• Mr. Blank: a second impostor who gets nothing and must blend in
+• Maybe no impostor: sometimes nobody is… paranoia guaranteed
+• Charades and drawing clues, great with kids
+• Not enough friends? Add bots that chat, accuse and defend themselves
+
+Free with ads between matches. Remove ads with a one-time purchase.
+
+**What's new:** New modes (Different question, Elimination, Mr. Blank, Maybe no impostor), talking bots, English and Spanish, instant start and offline one-phone mode.
+
+## Español (es-419)
+
+**Título:** Intruso: juego de fiesta
+
+**Descripción corta:** Todos reciben la misma palabra, menos el intruso. ¡Descubre quién miente!
+
+**Descripción completa:**
+
+¡Reúne a tus amigos y descubre quién está mintiendo! Cada uno en su celular, o todos en uno solo que pasa de mano en mano.
+
+En cada ronda todos reciben la misma palabra secreta, menos el intruso, que solo sabe la categoría. Den pistas, conversen y voten. El que mejor engaña gana.
+
+FORMAS DE JUGAR
+• Cada uno en su celular, de 3 a 10 jugadores
+• Un solo celular que pasa de mano en mano — funciona sin internet
+• Pregunta diferente: todos responden la misma pregunta, menos el intruso
+• Eliminación: el más votado sale y la ronda sigue
+• Sin Palabra: un segundo intruso que no recibe nada y debe disimular
+• Puede no haber intruso: a veces nadie lo es… paranoia garantizada
+• Pistas con mímica y dibujo, ideal con niños
+• ¿Pocos amigos? Llama bots que conversan, acusan y se defienden
+
+Gratis con anuncios entre partidas. Quita los anuncios con una compra única.
+
+**Novedades:** Nuevos modos (Pregunta diferente, Eliminación, Sin Palabra, Puede no haber intruso), bots que conversan, inglés y español, inicio instantáneo y modo de un celular sin internet.

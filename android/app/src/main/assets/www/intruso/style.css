@@ -363,3 +363,10 @@ html.grande body { font-size: 1.12rem; }
 .tvinfo b { font-weight: 800; }
 
   .chip.tranca { opacity: .75; border-style: dashed; }
+
+/* ---------- novidades (dez/2026): pergunta diferente, "ninguém", idioma ---------- */
+.role .big.pergunta { font-size: clamp(1.25rem, 5.6vw, 1.7rem); line-height: 1.25; }
+.vcard .ninguem { width: 64px; height: 64px; display: grid; place-items: center; font-size: 2.6rem; }
+.big-none { margin: 6px 0; font: 800 1.5rem var(--display, system-ui); }
+.iconbtn.lang { font-weight: 800; font-size: .85rem; letter-spacing: .04em; }
+.tcell .ninguem { width: 56px; height: 56px; display: grid; place-items: center; font-size: 2.2rem; }

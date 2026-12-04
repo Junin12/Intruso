@@ -22,7 +22,7 @@ const Share = (() => {
     const font = (w, s) => `${w} ${s}px "Bricolage Grotesque","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif`;
     g.textBaseline = 'middle'; g.textAlign = 'center';
     g.fillStyle = '#fff'; g.font = font(800, 110); g.fillText('INTRUSO', W / 2, 120);
-    g.font = font(700, 38); g.fillText(`Fim de partida · ${rounds} rodadas`, W / 2, 205);
+    g.font = font(700, 38); g.fillText(I18N.tr(`Fim de partida · ${rounds} rodadas`), W / 2, 205);
     const top = rows.slice(0, 5), imgs = await Promise.all(top.map((r) => loadAvatar(r.avatar)));
     let y = 270;
     top.forEach((r, i) => {
@@ -41,9 +41,9 @@ const Share = (() => {
     g.textAlign = 'center';
     if (awards.length) {
       y += 18; g.fillStyle = '#fff'; g.font = font(800, 44); g.fillText('Prêmios da noite', W / 2, y); y += 56;
-      for (const a of awards.slice(0, 4)) { g.fillStyle = 'rgba(255,255,255,.95)'; g.font = font(700, 38); g.fillText(`${a.label}: ${a.name}`.slice(0, 40), W / 2, y); y += 56; }
+      for (const a of awards.slice(0, 4)) { g.fillStyle = 'rgba(255,255,255,.95)'; g.font = font(700, 38); g.fillText(`${I18N.tr(a.label)}: ${a.name}`.slice(0, 40), W / 2, y); y += 56; }
     }
-    g.fillStyle = '#FFD23F'; g.font = font(800, 40); g.fillText('Quem é o intruso na sua mesa?', W / 2, H - 120);
+    g.fillStyle = '#FFD23F'; g.font = font(800, 40); g.fillText(I18N.tr('Quem é o intruso na sua mesa?'), W / 2, H - 120);
     g.fillStyle = '#fff'; g.font = font(700, 32); g.fillText(link.replace(/^https?:\/\//, '').replace(/\?.*$/, ''), W / 2, H - 66);
     return new Promise((res) => c.toBlob(res, 'image/png'));
   }
