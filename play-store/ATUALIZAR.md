@@ -50,6 +50,24 @@ O app das pessoas continua funcionando: quem assina o app final é o Google (Pla
 - **Política › Conteúdo do app › Política de privacidade:** `https://wiapps.com.br/intruso/privacidade.html`.
 - Segurança dos dados: nada mudou (anúncios AdMob, compras, nome do jogador). Pode manter como está.
 
+## 5b. Ligar as compras (nunca funcionaram por isto)
+A conta WiApps **não tem conta de comerciante**, então o Play não deixa criar produtos e o app não tinha nada para vender.
+1. Play Console › Configurações (ícone de engrenagem, na conta) › **Perfil de pagamentos** › criar. São os dados da empresa e do banco para receber.
+   O Google confere a identidade, o que pode levar alguns dias.
+2. Depois: app Intruso › **Monetizar com o Google Play › Produtos › Produtos únicos** › Criar produto. Crie os 4, com estes IDs exatos:
+
+| ID do produto | Nome | Preço sugerido | Observação |
+|---|---|---|---|
+| `remove_ads` | Remover anúncios | R$ 9,90 | |
+| `avatar_pack` | Pacote de personagens | R$ 6,90 | |
+| `passe_noite` | Passe da Noite (24h) | R$ 4,90 | o app consome sozinho, dá para comprar de novo |
+| `vila_completa` | (opcional: o app não mostra) | — | pode não criar |
+
+   Em cada um, deixe a opção de compra padrão ("Comprar", compatível com versões anteriores) e clique em **Ativar**.
+3. Configurar › **Teste de licença**: ponha seu e-mail. Assim você compra de teste sem ser cobrado.
+4. Não precisa de app novo: assim que os produtos estiverem ativos, o preço aparece no perfil e na sala (versão 1.1.0).
+   Na versão 1.0.0, os botões aparecem, mas tocar não faz nada até os produtos existirem.
+
 ## 6. Convite abrindo direto no app (App Links) — opcional, depois
 Sem isto, o convite abre a página do wiapps com o botão "Abrir no app". Com isto, o Android abre o app direto.
 1. Play Console › Integridade do app › Assinatura do app › copie o **SHA-256** do "Certificado da chave de assinatura do app".
