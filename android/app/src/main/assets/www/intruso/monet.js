@@ -47,6 +47,8 @@ const Monet = (() => {
     // Passe da Noite / Vila Completa: libera a sala inteira (pacotes premium)
     premiumAte: () => (s.owned.includes('vila_completa') ? Date.now() + 47 * 3600000 : s.passeAte),
     price: (id) => s.prices[id] || '',
+    // só oferece o que a Play Store devolveu com preço (sem produto cadastrado/ativo, o botão não aparece)
+    vende: (id) => !!(native && s.prices[id]),
     buy: (id) => { if (IDS.includes(id)) call('buy', id); },
     onChange: (f) => { listeners.push(f); },
     // Chamar ao terminar uma partida (já depois de enviar a ação ao servidor, para não atrasar a sala).

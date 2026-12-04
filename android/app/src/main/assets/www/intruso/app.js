@@ -98,13 +98,15 @@ syncPurchases();
 
 function shopSection() {
   if (!Monet.available) return null;
-  const row = (id, title, desc) => h('div', { class: 'shoprow', 'data-key': id },
+  const row = (id, title, desc) => (!Monet.owns(id) && !Monet.vende(id)) ? null : h('div', { class: 'shoprow', 'data-key': id },
     h('div', { class: 'grow' }, h('b', {}, title), h('small', {}, desc)),
     Monet.owns(id) ? h('span', { class: 'okmark' }, icon('check'))
-      : h('button', { class: 'btn primary', type: 'button', 'data-act': 'buy', 'data-id': id }, Monet.price(id) || 'Comprar'));
-  return h('section', { class: 'panel' }, h('h2', {}, 'Apoie o jogo'),
-    row('remove_ads', 'Remover anúncios', 'Sem anúncios entre as partidas.'),
-    row('avatar_pack', 'Pacote de personagens', 'Libera já os 8 personagens exclusivos.'),
+      : h('button', { class: 'btn primary', type: 'button', 'data-act': 'buy', 'data-id': id }, Monet.price(id)));
+  const rows = [row('remove_ads', 'Remover anúncios', 'Sem anúncios entre as partidas.'),
+    row('avatar_pack', 'Pacote de personagens', 'Libera já os 8 personagens exclusivos.')].filter(Boolean);
+  if (!rows.length && !Monet.canReward()) return null;
+  return h('section', { class: 'panel' }, h('h2', {}, rows.length ? 'Apoie o jogo' : 'Ganhe XP'),
+    rows,
     Monet.canReward() ? h('button', { class: 'btn', type: 'button', 'data-act': 'watchAd' }, `Ver anúncio: +${Monet.REWARD_XP} XP (${Monet.rewardsLeft()} hoje)`) : null);
 }
 
@@ -598,7 +600,7 @@ function lobbyScreen() {
       })),
       s.premium > Date.now() ? h('p', { class: 'hint' }, `✨ Sala premium${s.presenteDe ? `: presente de ${s.presenteDe} 🎁` : ''}. Pacotes extras liberados.`)
         : Monet.available ? h('div', { class: 'stack' },
-          h('button', { class: 'btn primary', type: 'button', 'data-act': 'buy', 'data-id': 'passe_noite' }, `🎉 Passe da Noite (24h)${Monet.price('passe_noite') ? ' · ' + Monet.price('passe_noite') : ''}`),
+          Monet.vende('passe_noite') ? h('button', { class: 'btn primary', type: 'button', 'data-act': 'buy', 'data-id': 'passe_noite' }, `🎉 Passe da Noite (24h) · ${Monet.price('passe_noite')}`) : null,
           Monet.canReward() ? h('button', { class: 'btn good', type: 'button', 'data-act': 'presentear' }, '🎁 Ver um anúncio e liberar os pacotes para a sala (3h)') : null)
           : h('p', { class: 'hint' }, '🔒 Pacotes extras: no app, com o Passe da Noite ou presenteando a sala.'),
       s.category === CUSTOM_CAT ? customPanel() : null),
