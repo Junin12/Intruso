@@ -3,6 +3,6 @@
   "target": {
     "namespace": "android_app",
     "package_name": "br.com.intruso.jogo",
-    "sha256_cert_fingerprints": ["COLE_AQUI_A_IMPRESSAO_SHA-256_DA_CHAVE_DE_ASSINATURA_DO_PLAY"]
+    "sha256_cert_fingerprints": ["DB:27:5A:77:F7:5C:31:2C:85:2F:D8:8E:02:F4:0D:5D:90:04:53:1F:E0:25:B6:45:48:6D:01:31:7B:C1:05:65"]
   }
 }]
