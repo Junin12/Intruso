@@ -4,7 +4,12 @@ Jogo de festa multijogador: cada pessoa entra pelo próprio celular, todos receb
 
 > **Mudança (nov/2026):** o jogo web agora roda dentro da **Vila Sossego** (repositório `Junin12/vila-sossego`, em `/intruso/`),
 > no mesmo servidor do Cara de Pau e do Ninguém Dorme, e soma no Passaporte da Vila. Mudanças no jogo web são feitas lá.
-> Este repositório guarda o app Android (`android/`, que abre https://vila-sossego.onrender.com/intruso/) e a loja (`play-store/`).
+> Este repositório guarda o app Android (`android/`) e a loja (`play-store/`).
+> **Desde a versão 1.1.0 (dez/2026)** as telas vão dentro do app: `node android/copiar-jogo.mjs` copia `vila-sossego/public/intruso`
+> para `android/app/src/main/assets/www`; o app só usa a internet para as salas (`https://vila-sossego.onrender.com/intruso/api`,
+> com CORS liberado para a origem do app no `server.js` da Vila). No app nada da Vila aparece (`NO_APP` em `public/intruso/util.js`).
+> Convites do app apontam para https://wiapps.com.br/intruso/?sala=ABCD (página em `site-wiapps/`, enviada ao cPanel à mão).
+> Passo a passo de atualizar a loja: `play-store/ATUALIZAR.md`.
 > No Render, o serviço antigo (`intruso-eaza.onrender.com`) roda com `MUDOU_PARA` e só redireciona para o endereço novo.
 
 ## Rodar

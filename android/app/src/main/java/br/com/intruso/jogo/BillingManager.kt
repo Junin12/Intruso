@@ -32,18 +32,35 @@ class BillingManager(private val act: Activity, private val emit: (JSONObject) -
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
         .build()
     private var details: Map<String, ProductDetails> = emptyMap()
+    private var connecting = false
+    private var retryMs = 1000L
+    private var closed = false
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
 
     fun start() {
+        if (closed) return
         if (client.isReady) { loadAll(); return }
+        if (connecting) return
+        connecting = true
         client.startConnection(object : BillingClientStateListener {
-            override fun onBillingSetupFinished(r: BillingResult) { if (r.responseCode == BillingClient.BillingResponseCode.OK) loadAll() }
-            override fun onBillingServiceDisconnected() { }
+            override fun onBillingSetupFinished(r: BillingResult) {
+                connecting = false
+                if (r.responseCode == BillingClient.BillingResponseCode.OK) { retryMs = 1000L; loadAll() } else retry()
+            }
+            // a conexão com o Google Play caiu (ex.: Play Store atualizou): tenta de novo, esperando cada vez mais
+            override fun onBillingServiceDisconnected() { connecting = false; retry() }
         })
     }
 
+    private fun retry() {
+        if (closed) return
+        handler.postDelayed({ start() }, retryMs)
+        retryMs = (retryMs * 2).coerceAtMost(60_000L)
+    }
+
     /** Ao voltar para o app: confere de novo o que a pessoa já comprou (ex.: compra pendente concluída). */
-    fun refresh() { if (client.isReady) queryOwned() }
-    fun close() { client.endConnection() }
+    fun refresh() { if (client.isReady) queryOwned() else start() }
+    fun close() { closed = true; handler.removeCallbacksAndMessages(null); client.endConnection() }
 
     private fun loadAll() { queryDetails(); queryOwned() }
 
@@ -72,9 +89,10 @@ class BillingManager(private val act: Activity, private val emit: (JSONObject) -
      * Confirma (acknowledge) as compras concluídas — sem isso o Google estorna em 3 dias — e devolve os ids que ficam.
      * Consumível (passe_noite): consome e avisa o jogo ("purchased"), inclusive se o app fechou antes de consumir.
      */
-    private fun handle(purchases: List<Purchase>): List<String> {
+    private fun handle(purchases: List<Purchase>, avisarPendente: Boolean = false): List<String> {
         val owned = mutableListOf<String>()
         for (p in purchases) {
+            if (p.purchaseState == Purchase.PurchaseState.PENDING) { if (avisarPendente) emit(JSONObject().put("type", "pending")); continue }
             if (p.purchaseState != Purchase.PurchaseState.PURCHASED) continue
             val consumivel = p.products.any { it in CONSUMIVEIS }
             if (consumivel) {
@@ -94,7 +112,12 @@ class BillingManager(private val act: Activity, private val emit: (JSONObject) -
     }
 
     fun buy(id: String) {
-        val d = details[id] ?: return
+        val d = details[id] ?: run {
+            // preço ainda não carregou (sem internet ou Play desconectado): avisa e tenta carregar de novo
+            emit(JSONObject().put("type", "error").put("msg", "A loja ainda não carregou. Confira a internet e tente de novo."))
+            start()
+            return
+        }
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d).build()))
             .build()
@@ -103,7 +126,9 @@ class BillingManager(private val act: Activity, private val emit: (JSONObject) -
 
     override fun onPurchasesUpdated(r: BillingResult, purchases: MutableList<Purchase>?) {
         if (r.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
-            handle(purchases).forEach { emit(JSONObject().put("type", "purchased").put("id", it)) }
+            handle(purchases, avisarPendente = true).forEach { emit(JSONObject().put("type", "purchased").put("id", it)) }
+        } else if (r.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) {
+            queryOwned()   // já era seu (ex.: outro celular ou reinstalou): só restaura
         } else if (r.responseCode != BillingClient.BillingResponseCode.USER_CANCELED) {
             emit(JSONObject().put("type", "error"))
         }

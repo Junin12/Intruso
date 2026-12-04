@@ -1,0 +1,9 @@
+# Página de convite do Intruso (wiapps.com.br/intruso). Arquivo que existe é servido; qualquer outro caminho cai no index.html.
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.html [L]
+<IfModule mod_headers.c>
+  <Files "index.html">
+    Header set Cache-Control "no-cache"
+  </Files>
+</IfModule>

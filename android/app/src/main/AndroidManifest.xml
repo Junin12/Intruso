@@ -20,11 +20,28 @@
             android:name=".MainActivity"
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:launchMode="singleTask"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Convite: https://wiapps.com.br/intruso/?sala=ABCD abre direto no app
+                 (precisa de https://wiapps.com.br/.well-known/assetlinks.json com a impressão digital do Play) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="wiapps.com.br" android:pathPrefix="/intruso" />
+                <data android:scheme="https" android:host="www.wiapps.com.br" android:pathPrefix="/intruso" />
+            </intent-filter>
+            <!-- Botão "Abrir no app" da página de convite: intruso://sala/ABCD -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="intruso" android:host="sala" />
             </intent-filter>
         </activity>
 

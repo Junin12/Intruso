@@ -1,0 +1,67 @@
+# Atualizar o Intruso na Play Store (versão 2 · 1.1.0)
+
+Faça nesta ordem: primeiro o servidor e o site, depois o app. A versão 1.1.0 chama o servidor de um jeito novo.
+Se o app chegar às pessoas antes do servidor estar atualizado, as salas não abrem. O modo 1 celular funciona mesmo assim.
+
+## 1. Servidor e página de convite (antes de enviar o app)
+1. **Servidor:** fazer push do `vila-sossego` (libera o CORS para o app). O Render publica sozinho em uns 3 minutos.
+   Para conferir, abra https://vila-sossego.onrender.com/intruso/privacidade.html: tem que aparecer "Política de Privacidade do Intruso".
+2. **Página de convite:** envie para o cPanel o conteúdo de `site-wiapps/intruso/` (`index.html`, `privacidade.html`, `icone.png`, `.htaccess`)
+   para `public_html/intruso/`, substituindo o que está lá.
+   Para conferir, https://wiapps.com.br/intruso/?sala=ABCD tem que mostrar "Intruso", o código e os botões.
+
+## 2. Gerar o arquivo .aab assinado
+O Google só aceita a versão nova assinada com a **mesma chave de upload** da versão 1 (um arquivo `.jks` ou `.keystore` com senha).
+Essa chave não está neste computador. Procure onde você gerou a versão 1 (Android Studio, pen drive, Google Drive).
+
+**Com a chave em mãos (Android Studio):**
+1. Abra o Android Studio › File › Open › `C:\dev\intruso-android` (cópia sem acento no caminho, já com a versão nova).
+2. Build › Generate Signed App Bundle or APK › **Android App Bundle** › Next.
+3. Key store path: escolha o `.jks` da versão 1, digite as senhas e o alias › Next › **release** › Create.
+4. O arquivo sai em `C:\dev\intruso-android\app\release\app-release.aab`. Confira que é `versionCode 2` (já está no projeto).
+
+**Perdeu a chave?** Play Console › Intruso › Testar e lançar › Configuração › **Integridade do app** › Assinatura do app ›
+"Solicitar redefinição da chave de upload". Crie uma chave nova no Android Studio (passo 2, "Create new…"), exporte o certificado `.pem`
+como o Console pede e envie. O Google aprova em cerca de 2 dias. Depois disso, gere o `.aab` com a chave nova.
+O app das pessoas continua funcionando: quem assina o app final é o Google (Play App Signing), não a chave de upload.
+
+## 3. Enviar no Play Console
+1. https://play.google.com/console › **Intruso: jogo de festa**.
+2. Menu **Testar e lançar** › **Teste interno** (recomendado primeiro) › **Criar nova versão**.
+3. Em "App bundles", arraste o `app-release.aab`.
+4. **Nome da versão:** `2 (1.1.0)`. **Notas da versão:** copie o bloco "O que há de novo" de `TEXTOS-DA-LOJA.md`.
+5. **Próxima** › **Salvar e publicar**. Instale pelo link do teste interno e faça a lista do passo 4.
+6. Deu tudo certo? Na mesma versão, clique em **Promover versão › Produção** (ou crie a versão em Produção e envie o mesmo `.aab`)
+   › Próxima › **Enviar para revisão**. A revisão leva de algumas horas a ~3 dias.
+
+## 4. Testar no celular (teste interno)
+- [ ] O app abre na hora, sem tela azul esperando.
+- [ ] Modo avião ligado: "Jogar em 1 celular só" funciona do começo ao fim.
+- [ ] Criar sala e entrar de outro celular pelo código. Na primeira vez do dia pode demorar até 1 minuto (o servidor estava dormindo).
+- [ ] "Convidar" manda `https://wiapps.com.br/intruso/?sala=…`; tocar no link em outro Android com o app abre a sala no app
+      (ou mostra a página com "Abrir no app").
+- [ ] "Trocar personagem" › "Usar minha foto" abre a galeria.
+- [ ] Botão voltar do Android fecha o perfil ou o QR antes de sair do jogo.
+- [ ] Perfil › "Apoie o jogo" mostra os preços (só aparecem em app instalado pela Play Store).
+- [ ] Não aparece nada da "Vila Sossego" em nenhuma tela.
+
+## 5. Ficha da loja (pode fazer junto)
+- **Crescer › Presença na loja › Página principal:** troque a descrição completa pela nova (`TEXTOS-DA-LOJA.md`).
+- **Política › Conteúdo do app › Política de privacidade:** `https://wiapps.com.br/intruso/privacidade.html`.
+- Segurança dos dados: nada mudou (anúncios AdMob, compras, nome do jogador). Pode manter como está.
+
+## 6. Convite abrindo direto no app (App Links) — opcional, depois
+Sem isto, o convite abre a página do wiapps com o botão "Abrir no app". Com isto, o Android abre o app direto.
+1. Play Console › Integridade do app › Assinatura do app › copie o **SHA-256** do "Certificado da chave de assinatura do app".
+2. Cole no lugar de `COLE_AQUI…` em `site-wiapps/.well-known/assetlinks.json`.
+3. Envie esse arquivo para `public_html/.well-known/assetlinks.json` no cPanel.
+   Para conferir: https://wiapps.com.br/.well-known/assetlinks.json abre o texto.
+
+## 7. Anúncios fora do Brasil — opcional
+AdMob › **Privacidade e mensagens** › GDPR › criar mensagem para o app Intruso e publicar.
+O app 1.1.0 já mostra essa mensagem sozinho para quem está na Europa/Reino Unido. Se o app só está no Brasil, não precisa.
+
+## Próximas atualizações
+1. Mudou o jogo em `vila-sossego/public/intruso`? Rode `node android/copiar-jogo.mjs`, aumente `versionCode` e `versionName`
+   em `android/app/build.gradle.kts` e gere um `.aab` novo (passo 2).
+2. Mudou só o servidor (regras, salas)? Não precisa de app novo: o push do `vila-sossego` basta.
