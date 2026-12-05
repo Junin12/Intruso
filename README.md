@@ -9,7 +9,7 @@ Jogo de festa multijogador: cada pessoa entra pelo próprio celular, todos receb
 > para `android/app/src/main/assets/www`; o app só usa a internet para as salas (`https://vila-sossego.onrender.com/intruso/api`,
 > com CORS liberado para a origem do app no `server.js` da Vila). No app nada da Vila aparece (`NO_APP` em `public/intruso/util.js`).
 > Convites do app apontam para https://wiapps.com.br/intruso/?sala=ABCD (página em `site-wiapps/`, enviada ao cPanel à mão).
-> Passo a passo de atualizar a loja: `play-store/ATUALIZAR.md`.
+> Passo a passo de atualizar a loja: `play-store/ATUALIZAR.md`. Para conferir se o app está com as telas atuais: `npm run conferir-app`.
 > No Render, o serviço antigo (`intruso-eaza.onrender.com`) roda com `MUDOU_PARA` e só redireciona para o endereço novo.
 
 ## Rodar

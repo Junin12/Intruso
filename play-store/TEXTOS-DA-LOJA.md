@@ -47,7 +47,16 @@ As salas com cada um no seu celular precisam de internet. O modo 1 celular funci
 
 ---
 
-**O que há de novo (versão 1.1.0, até 500 caracteres):**
+**O que há de novo (versão 1.2.0, até 500 caracteres):**
+
+• Bots mais espertos: dão dicas que combinam com a palavra e desconfiam de quem destoa
+• O chute vale com hífen, plural ou uma letra trocada ("cachorro quente" acerta)
+• O anfitrião pode pular a vez de quem sumiu, encerrar a votação e tirar alguém entre as rodadas
+• Sala de espera mais curta, com o botão Começar sempre à vista
+• Mais textos traduzidos para inglês e espanhol
+• Correções e melhorias
+
+**O que havia de novo na versão 1.1.0 (histórico):**
 
 • Novos modos: Pergunta diferente, Eliminação, Sem-Palavra e "pode não ter intruso"
 • Bots que conversam e se defendem
@@ -93,7 +102,9 @@ WAYS TO PLAY
 
 Free with ads between matches. Remove ads with a one-time purchase.
 
-**What's new:** New modes (Different question, Elimination, Mr. Blank, Maybe no impostor), talking bots, English and Spanish, instant start and offline one-phone mode.
+**What's new (1.2.0):** Smarter bots with clues that fit the word, guesses accept hyphens, plurals and typos, the host can skip a stuck turn, end the vote and remove players between rounds, a shorter lobby and more translations.
+
+**What's new (1.1.0, history):** New modes (Different question, Elimination, Mr. Blank, Maybe no impostor), talking bots, English and Spanish, instant start and offline one-phone mode.
 
 ## Español (es-419)
 
@@ -119,4 +130,6 @@ FORMAS DE JUGAR
 
 Gratis con anuncios entre partidas. Quita los anuncios con una compra única.
 
-**Novedades:** Nuevos modos (Pregunta diferente, Eliminación, Sin Palabra, Puede no haber intruso), bots que conversan, inglés y español, inicio instantáneo y modo de un celular sin internet.
+**Novedades (1.2.0):** Bots más listos con pistas que combinan con la palabra, la respuesta vale con guion, plural o una letra cambiada, el anfitrión puede saltar un turno trabado, cerrar la votación y sacar jugadores entre rondas, sala de espera más corta y más traducciones.
+
+**Novedades (1.1.0, historial):** Nuevos modos (Pregunta diferente, Eliminación, Sin Palabra, Puede no haber intruso), bots que conversan, inglés y español, inicio instantáneo y modo de un celular sin internet.
