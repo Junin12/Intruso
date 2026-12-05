@@ -370,3 +370,19 @@ html.grande body { font-size: 1.12rem; }
 .big-none { margin: 6px 0; font: 800 1.5rem var(--display, system-ui); }
 .iconbtn.lang { font-weight: 800; font-size: .85rem; letter-spacing: .04em; }
 .tcell .ninguem { width: 56px; height: 56px; display: grid; place-items: center; font-size: 2.2rem; }
+
+/* botões menores do anfitrião (pular vez, encerrar votação, tirar jogador) */
+.btn.small { min-height: 42px; width: auto; margin: 0 auto; padding: 0 16px; font-size: .92rem; box-shadow: 0 3px 0 var(--ink); }
+.btn.ghost.small { box-shadow: none; }
+.kicks summary { cursor: pointer; font-weight: 800; }
+.kicks .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.kicks .btn.small { margin: 0; }
+
+/* sala de espera mais curta: botão de começar sempre à vista, categorias e regras extras recolhidas */
+.startbar { position: sticky; bottom: 0; z-index: 5; padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--blue) 70%, transparent); }
+.chip.mais { border-style: dashed; }
+.maisbtn { margin: 4px 0 0; }
+/* textos de ajuda soltos sobre o fundo azul: o cinza não tinha contraste */
+.screen > .stack > .hint, .screen > section.stack > .hint, .lobby .stack > .hint { color: rgba(255, 255, 255, .9); }
+.lobby .panel .hint { color: var(--muted); }

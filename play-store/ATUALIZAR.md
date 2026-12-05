@@ -1,6 +1,12 @@
-# Atualizar o Intruso na Play Store (versão 2 · 1.1.0)
+# Atualizar o Intruso na Play Store (versão 4 · 1.2.0)
 
-Faça nesta ordem: primeiro o servidor e o site, depois o app. A versão 1.1.0 chama o servidor de um jeito novo.
+**Versão 1.2.0 (dez/2026):** telas novas (anfitrião pula a vez, encerra a votação e tira jogador; sala de espera mais curta).
+Os botões novos chamam ações novas do servidor, então o servidor (`vila-sossego`) tem que estar atualizado **antes** do app chegar às pessoas.
+Antes de gerar o `.aab`, confira: `npm run conferir-app` (ou `node android/copiar-jogo.mjs --conferir`) tem que dizer "App em dia com o jogo".
+Nome da versão no Play Console: `4 (1.2.0)`. Notas: bloco "O que há de novo (versão 1.2.0)" de `TEXTOS-DA-LOJA.md`.
+Atualize a cópia `C:\dev\intruso-android` com o projeto deste repositório (pasta `android/`) antes do passo 2. A página de convite (seção 1, passo 2) não mudou.
+
+Faça nesta ordem: primeiro o servidor e o site, depois o app.
 Se o app chegar às pessoas antes do servidor estar atualizado, as salas não abrem. O modo 1 celular funciona mesmo assim.
 
 ## 1. Servidor e página de convite (antes de enviar o app)
@@ -18,7 +24,7 @@ Essa chave não está neste computador. Procure onde você gerou a versão 1 (An
 1. Abra o Android Studio › File › Open › `C:\dev\intruso-android` (cópia sem acento no caminho, já com a versão nova).
 2. Build › Generate Signed App Bundle or APK › **Android App Bundle** › Next.
 3. Key store path: escolha o `.jks` da versão 1, digite as senhas e o alias › Next › **release** › Create.
-4. O arquivo sai em `C:\dev\intruso-android\app\release\app-release.aab`. Confira que é `versionCode 3` (já está no projeto).
+4. O arquivo sai em `C:\dev\intruso-android\app\release\app-release.aab`. Confira que é `versionCode 4` (já está no projeto).
 
 **Perdeu a chave?** Play Console › Intruso › Testar e lançar › Configuração › **Integridade do app** › Assinatura do app ›
 "Solicitar redefinição da chave de upload". Crie uma chave nova no Android Studio (passo 2, "Create new…"), exporte o certificado `.pem`
@@ -29,7 +35,7 @@ O app das pessoas continua funcionando: quem assina o app final é o Google (Pla
 1. https://play.google.com/console › **Intruso: jogo de festa**.
 2. Menu **Testar e lançar** › **Teste interno** (recomendado primeiro) › **Criar nova versão**.
 3. Em "App bundles", arraste o `app-release.aab`.
-4. **Nome da versão:** `3 (1.1.0)`. **Notas da versão:** copie o bloco "O que há de novo" de `TEXTOS-DA-LOJA.md`.
+4. **Nome da versão:** `4 (1.2.0)`. **Notas da versão:** copie o bloco "O que há de novo" de `TEXTOS-DA-LOJA.md`.
 5. **Próxima** › **Salvar e publicar**. Instale pelo link do teste interno e faça a lista do passo 4.
 6. Deu tudo certo? Na mesma versão, clique em **Promover versão › Produção** (ou crie a versão em Produção e envie o mesmo `.aab`)
    › Próxima › **Enviar para revisão**. A revisão leva de algumas horas a ~3 dias.
@@ -80,6 +86,6 @@ AdMob › **Privacidade e mensagens** › GDPR › criar mensagem para o app Int
 O app 1.1.0 já mostra essa mensagem sozinho para quem está na Europa/Reino Unido. Se o app só está no Brasil, não precisa.
 
 ## Próximas atualizações
-1. Mudou o jogo em `vila-sossego/public/intruso`? Rode `node android/copiar-jogo.mjs`, aumente `versionCode` e `versionName`
+1. Mudou o jogo em `vila-sossego/public/intruso`? Rode `node android/copiar-jogo.mjs` (ou `--conferir` para só checar), aumente `versionCode` e `versionName`
    em `android/app/build.gradle.kts` e gere um `.aab` novo (passo 2).
 2. Mudou só o servidor (regras, salas)? Não precisa de app novo: o push do `vila-sossego` basta.

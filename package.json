@@ -6,7 +6,8 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node test/check-words.js && node test/profile.test.js && node test/rules.test.js"
+    "test": "node test/check-words.js && node test/profile.test.js && node test/rules.test.js",
+    "conferir-app": "node android/copiar-jogo.mjs --conferir"
   },
   "engines": {
     "node": ">=18"

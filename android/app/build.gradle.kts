@@ -16,8 +16,8 @@ android {
         applicationId = "br.com.intruso.jogo"
         minSdk = 24
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.1.0"
+        versionCode = 4
+        versionName = "1.2.0"
         buildConfigField("String", "INTERSTITIAL_ID", "\"${prop("INTERSTITIAL_ID", "ca-app-pub-3940256099942544/1033173712")}\"")
         buildConfigField("String", "REWARDED_ID", "\"${prop("REWARDED_ID", "ca-app-pub-3940256099942544/5224354917")}\"")
         manifestPlaceholders["ADMOB_APP_ID"] = prop("ADMOB_APP_ID", "ca-app-pub-3940256099942544~3347511713")

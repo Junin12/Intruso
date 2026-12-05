@@ -1,6 +1,6 @@
 # Do código à Play Store: passo a passo
 
-O que já está pronto neste pacote: o jogo com anúncios e compras, o projeto Android (`android/`), a política de privacidade (`public/privacidade.html`), os textos e imagens da ficha (`play-store/`).
+O que já está pronto neste pacote: o jogo com anúncios e compras, o projeto Android (`android/`), a política de privacidade (`site-wiapps/intruso/privacidade.html`), os textos e imagens da ficha (`play-store/`).
 O que **só você pode fazer**: criar as contas, hospedar o servidor, gerar sua chave de assinatura e enviar o app. Este pacote **não foi compilado**: o ambiente onde foi criado não tinha o Android SDK. Compile e teste num celular antes de publicar.
 
 ## 1. Hospedar o servidor (obrigatório)

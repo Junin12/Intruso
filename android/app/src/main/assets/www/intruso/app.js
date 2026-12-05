@@ -12,6 +12,7 @@ let myAvatar = Number(ls.get('intruso-avatar'));
 if (!Number.isInteger(myAvatar) || myAvatar < 0 || myAvatar >= AVATARS.length) myAvatar = 0;
 let secretShown = false;   // o papel fica escondido até a pessoa tocar
 let pickerOpen = false, showQR = false, showTimes = false, tab = 'home';
+let showCats = false, showMais = false;   // sala de espera: categorias e regras extras recolhidas
 let introDur = 6000;
 let lastChat = 0, lastReact = 0;
 let focusClue = false;
@@ -451,36 +452,56 @@ function settingRow(label, key, values, current, fmt, editable) {
       'aria-pressed': String(v === current), disabled: !editable, 'data-key': key + v }, fmt(v)))));
 }
 
+// Regras extras ligadas agora (resumo mostrado com o painel recolhido)
+function extrasLigados() {
+  const st = state.settings, nomes = [];
+  if (st.lang && st.lang !== 'pt') nomes.push({ en: 'English', es: 'Español' }[st.lang]);
+  if (st.branco && st.mode === 1) nomes.push('Sem-Palavra');
+  if (st.elim) nomes.push('Eliminação');
+  if (st.nenhum && !st.elim) nomes.push('Pode não ter intruso');
+  if (st.lista && st.mode !== 2) nomes.push('Palavras possíveis');
+  if (st.familia) nomes.push('Modo Família');
+  if (st.draw) nomes.push('Dica desenhada');
+  if (st.teams) nomes.push('Times');
+  if (st.accomplice) nomes.push('Cúmplice');
+  return nomes;
+}
+
 function settingsPanel(withTotal) {
   const s = state, ed = isHost(), o = s.options;
   const few = s.players.length < s.accompliceFrom;
+  const ligados = withTotal ? extrasLigados() : [];
+  const mais = withTotal && showMais;
   return h('div', { class: 'stack' },
     withTotal ? settingRow('Tamanho da partida', 'total', o.total, s.settings.total, (v) => `${v} rodadas`, ed) : null,
-    withTotal && o.lang ? settingRow('🌐 Idioma das palavras', 'lang', o.lang, s.settings.lang || 'pt', (v) => ({ pt: 'Português', en: 'English', es: 'Español' })[v], ed) : null,
     withTotal ? settingRow('Modo de jogo', 'mode', o.mode, s.settings.mode, (v) => ['Clássico', 'Palavra parecida', 'Pergunta diferente'][v], ed) : null,
     withTotal ? h('p', { class: 'hint' }, [
       'O intruso não recebe palavra nenhuma, só a categoria.',
       'O intruso recebe uma palavra parecida, não a mesma. Ele pode nem perceber que é o intruso.',
       'Todo mundo responde a mesma pergunta, menos o intruso, que recebe outra parecida. Ache a resposta que não combina!'][s.settings.mode] || '') : null,
-    withTotal && o.branco && s.settings.mode === 1 ? settingRow('🫥 Sem-Palavra', 'branco', o.branco, s.settings.branco, (v) => (v ? 'Ligado' : 'Desligado'), ed) : null,
-    withTotal && o.branco && s.settings.mode === 1 ? h('p', { class: 'hint' }, `Com ${5} ou mais: além do intruso da palavra parecida, entra um Sem-Palavra, que não recebe nada e precisa se misturar.`) : null,
-    withTotal && o.elim ? settingRow('🚪 Eliminação', 'elim', o.elim, s.settings.elim, (v) => (v ? 'Ligada' : 'Desligada'), ed) : null,
-    withTotal && o.elim && s.settings.elim ? h('p', { class: 'hint' }, 'O mais votado sai e a rodada continua, com mais dicas, até pegarem todos os intrusos ou eles dominarem a mesa.') : null,
-    withTotal && o.nenhum && !s.settings.elim ? settingRow('👻 Pode não ter intruso', 'nenhum', o.nenhum, s.settings.nenhum, (v) => (v ? 'Ligado' : 'Desligado'), ed) : null,
-    withTotal && o.nenhum && s.settings.nenhum && !s.settings.elim ? h('p', { class: 'hint' }, 'De vez em quando ninguém é o intruso! Dá para votar em "Ninguém". Paranoia garantida.') : null,
-    withTotal && o.lista && s.settings.mode !== 2 ? settingRow('📋 Palavras possíveis', 'lista', o.lista, s.settings.lista, (v) => (v ? 'Mostrar' : 'Esconder'), ed) : null,
-    withTotal && o.lista && s.settings.lista && s.settings.mode !== 2 ? h('p', { class: 'hint' }, 'Todo mundo vê 12 palavras, e a certa está no meio. O intruso tem mais chance de chutar: as dicas precisam ser mais espertas.') : null,
-    withTotal ? settingRow('👨‍👩‍👧 Modo Família', 'familia', o.familia, s.settings.familia, (v) => (v ? 'Ligado' : 'Desligado'), ed) : null,
-    withTotal && s.settings.familia ? h('p', { class: 'hint' }, 'Para todas as idades: sem as categorias de bebidas e de memes, e prendas de família.') : null,
-    withTotal ? settingRow('✏️ Tipo de dica', 'draw', o.draw, s.settings.draw, (v) => (v ? 'Desenho' : 'Palavra'), ed) : null,
-    withTotal && s.settings.draw ? h('p', { class: 'hint' }, 'Na sua vez, você rabisca a dica na tela em vez de escrever. Ótimo para criança e para quem não escreve bem!') : null,
-    withTotal ? settingRow('👥 Times', 'teams', o.teams, s.settings.teams, (v) => (v ? 'Dois times' : 'Cada um por si'), ed) : null,
-    withTotal && s.settings.teams ? h('p', { class: 'hint' }, `A sala vira dois times sorteados (a partir de ${s.teamsFrom} jogadores). Os pontos de cada um somam para o time.`) : null,
-    withTotal ? settingRow('Cúmplice', 'accomplice', o.accomplice, s.settings.accomplice, (v) => (v ? 'Ligado' : 'Desligado'), ed) : null,
-    withTotal ? h('p', { class: 'hint' }, `Um jogador sabe a palavra e quem é o intruso, e vence se o intruso escapar. Vale com ${s.accompliceFrom} ou mais jogadores`
-      + (s.settings.accomplice && few ? ` (faltam ${s.accompliceFrom - s.players.length}).` : '.')) : null,
     settingRow('Tempo para dar a dica', 'clueSecs', o.clueSecs, s.settings.clueSecs, fmtSecs, ed),
     settingRow('Tempo para votar', 'voteSecs', o.voteSecs, s.settings.voteSecs, fmtSecs, ed),
+    withTotal ? h('button', { class: 'btn small maisbtn', type: 'button', 'data-act': 'toggleMais', 'aria-expanded': String(mais), 'data-key': 'mais' },
+      mais ? 'Esconder regras extras' : `Mais regras${ligados.length ? ` (${ligados.length} ligadas)` : ''}`) : null,
+    withTotal && !mais && ligados.length ? h('p', { class: 'hint', 'data-key': 'ligados', 'data-raw': '' }, I18N.tr('Ligadas:') + ' ' + ligados.map((n) => I18N.tr(n)).join(', ')) : null,
+    mais && o.lang ? settingRow('🌐 Idioma das palavras', 'lang', o.lang, s.settings.lang || 'pt', (v) => ({ pt: 'Português', en: 'English', es: 'Español' })[v], ed) : null,
+    mais && o.branco && s.settings.mode === 1 ? settingRow('🫥 Sem-Palavra', 'branco', o.branco, s.settings.branco, (v) => (v ? 'Ligado' : 'Desligado'), ed) : null,
+    mais && o.branco && s.settings.mode === 1 ? h('p', { class: 'hint' }, `Com ${5} ou mais: além do intruso da palavra parecida, entra um Sem-Palavra, que não recebe nada e precisa se misturar.`) : null,
+    mais && o.elim ? settingRow('🚪 Eliminação', 'elim', o.elim, s.settings.elim, (v) => (v ? 'Ligada' : 'Desligada'), ed) : null,
+    mais && o.elim && s.settings.elim ? h('p', { class: 'hint' }, 'O mais votado sai e a rodada continua, com mais dicas, até pegarem todos os intrusos ou eles dominarem a mesa.') : null,
+    mais && o.nenhum && !s.settings.elim ? settingRow('👻 Pode não ter intruso', 'nenhum', o.nenhum, s.settings.nenhum, (v) => (v ? 'Ligado' : 'Desligado'), ed) : null,
+    mais && o.nenhum && s.settings.nenhum && !s.settings.elim ? h('p', { class: 'hint' }, 'De vez em quando ninguém é o intruso! Dá para votar em "Ninguém". Paranoia garantida.') : null,
+    mais && o.lista && s.settings.mode !== 2 ? settingRow('📋 Palavras possíveis', 'lista', o.lista, s.settings.lista, (v) => (v ? 'Mostrar' : 'Esconder'), ed) : null,
+    mais && o.lista && s.settings.lista && s.settings.mode !== 2 ? h('p', { class: 'hint' }, 'Todo mundo vê 12 palavras, e a certa está no meio. O intruso tem mais chance de chutar: as dicas precisam ser mais espertas.') : null,
+    mais ? settingRow('👨‍👩‍👧 Modo Família', 'familia', o.familia, s.settings.familia, (v) => (v ? 'Ligado' : 'Desligado'), ed) : null,
+    mais && s.settings.familia ? h('p', { class: 'hint' }, 'Para todas as idades: sem as categorias de bebidas e de memes, e prendas de família.') : null,
+    mais ? settingRow('✏️ Tipo de dica', 'draw', o.draw, s.settings.draw, (v) => (v ? 'Desenho' : 'Palavra'), ed) : null,
+    mais && s.settings.draw ? h('p', { class: 'hint' }, 'Na sua vez, você rabisca a dica na tela em vez de escrever. Ótimo para criança e para quem não escreve bem!') : null,
+    mais ? settingRow('👥 Times', 'teams', o.teams, s.settings.teams, (v) => (v ? 'Dois times' : 'Cada um por si'), ed) : null,
+    mais && s.settings.teams ? h('p', { class: 'hint' }, `A sala vira dois times sorteados (a partir de ${s.teamsFrom} jogadores). Os pontos de cada um somam para o time.`) : null,
+    mais ? settingRow('Cúmplice', 'accomplice', o.accomplice, s.settings.accomplice, (v) => (v ? 'Ligado' : 'Desligado'), ed) : null,
+    mais ? h('p', { class: 'hint' }, `Um jogador sabe a palavra e quem é o intruso, e vence se o intruso escapar. Vale com ${s.accompliceFrom} ou mais jogadores`
+      + (s.settings.accomplice && few ? ` (faltam ${s.accompliceFrom - s.players.length}).` : '.')) : null,
     ed ? null : h('p', { class: 'sub dark' }, `Só ${P(s.hostId).name} muda esses ajustes.`));
 }
 
@@ -632,11 +653,13 @@ function lobbyScreen() {
     festaPlacar(),
     h('section', { class: 'stack' },
       h('h2', {}, 'Categoria'),
-      h('div', { class: 'chips' }, [...s.categories, ...(s.premium > Date.now() ? [] : s.premiumCats)].map((c) => {
+      h('div', { class: 'chips' }, catsVisiveis(s, host).map((c) => {
         const tranca = !(s.premium > Date.now()) && s.premiumCats.includes(c);
         return h('button', { type: 'button', class: `chip${tranca ? ' tranca' : ''}`, 'data-act': 'category', 'data-v': c,
           'aria-pressed': String(c === s.category), disabled: !host, 'data-key': c }, tranca ? '🔒 ' : '', c);
-      })),
+      }),
+      host ? h('button', { type: 'button', class: 'chip mais', 'data-act': 'toggleCats', 'aria-expanded': String(showCats), 'data-key': 'maiscat' },
+        showCats ? 'Menos categorias' : `Ver todas (${s.categories.length + (s.premium > Date.now() ? 0 : s.premiumCats.length)})`) : null),
       s.premium > Date.now() ? h('p', { class: 'hint' }, `✨ Sala premium${s.presenteDe ? `: presente de ${s.presenteDe} 🎁` : ''}. Pacotes extras liberados.`)
         : Monet.available ? h('div', { class: 'stack' },
           Monet.vende('passe_noite') ? h('button', { class: 'btn primary', type: 'button', 'data-act': 'buy', 'data-id': 'passe_noite' }, `🎉 Passe da Noite (24h) · ${Monet.price('passe_noite')}`) : null,
@@ -645,13 +668,23 @@ function lobbyScreen() {
       s.category === CUSTOM_CAT ? customPanel() : null),
     h('section', { class: 'panel flat' }, h('h2', {}, 'Ajustes da partida'), settingsPanel(true)),
     host
-      ? h('button', { class: 'btn primary', type: 'button', 'data-act': 'start', disabled: need > 0 || (s.category === CUSTOM_CAT && s.customCount < s.customMin) },
+      ? h('div', { class: 'startbar' }, h('button', { class: 'btn primary', type: 'button', 'data-act': 'start', disabled: need > 0 || (s.category === CUSTOM_CAT && s.customCount < s.customMin) },
           need > 0 ? `Faltam ${need} ${need === 1 ? 'jogador' : 'jogadores'}`
-        : s.category === CUSTOM_CAT && s.customCount < s.customMin ? `Lista precisa de ${s.customMin} palavras` : 'Começar partida')
+        : s.category === CUSTOM_CAT && s.customCount < s.customMin ? `Lista precisa de ${s.customMin} palavras` : 'Começar partida'))
       : h('p', { class: 'sub', style: 'text-align:center' }, `Aguardando ${P(s.hostId).name} começar a partida`));
 }
 
 const CUSTOM_CAT = 'Personalizada';
+const CATS_CURTAS = 8;   // categorias mostradas com a lista recolhida
+
+// Sala de espera mais curta: o anfitrião vê as primeiras categorias (e a escolhida) até abrir "Ver todas"; os outros só a escolhida.
+function catsVisiveis(s, host) {
+  const todas = [...s.categories, ...(s.premium > Date.now() ? [] : s.premiumCats)];
+  if (!host) return todas.filter((c) => c === s.category);
+  if (showCats) return todas;
+  const curtas = todas.slice(0, CATS_CURTAS);
+  return curtas.includes(s.category) ? curtas : [...curtas, s.category];
+}
 
 // Lista de palavras da turma. Só o anfitrião vê e edita; os outros sabem só quantas são.
 function customPanel() {
@@ -779,6 +812,7 @@ function cluesScreen() {
       mine ? (perg ? 'Sua vez de responder' : 'Sua vez de dar uma dica') : `Vez de ${P(cur).name}`,
       h('small', {}, laps > 1 ? `Volta ${volta} de ${laps} · ` : s.voltas ? 'Nova volta · ' : null, ipLabel(s.impostorCount)),
       timerBar('Tempo para a dica')),
+    isHost() && !mine ? h('button', { class: 'btn ghost small', type: 'button', 'data-act': 'skipTurn', 'data-key': 'skipTurn' }, `⏭ Pular a vez de ${P(cur).name}`) : null,
     mine && s.settings.draw ? padDesenho() : mine ? h('form', { class: 'panel', 'data-form': 'clue' },
       h('div', {}, h('label', { for: 'dica' }, perg ? 'Sua resposta (curta)' : 'Sua dica (uma palavra)'),
         h('input', { id: 'dica', maxlength: perg ? 40 : 24, autocomplete: 'off', placeholder: perg ? 'Responda sem entregar a pergunta' : s.role === 'impostor' ? 'Disfarce bem' : 'Algo que lembre a palavra' })),
@@ -793,7 +827,7 @@ function voteScreen() {
   const s = state, spec = s.role === 'spectator';
   const online = s.players.filter((p) => p.online && !p.waiting && !fora(p.id)).length;
   const out = fora(s.you);
-  const clueOf = (id) => s.clues.filter((c) => c.pid === id && c.text !== '—' && c.text !== '⏰').map((c) => c.text).join(', ');
+  const clueOf = (id) => s.clues.filter((c) => c.pid === id && !['—', '⏰', '⏭'].includes(c.text)).map((c) => c.text).join(', ');
   return h('div', { class: 'screen vote', 'data-screen': 'vote' },
     h('div', { class: 'hero' }, h('h1', {}, s.impostorCount === 2 ? 'Quem são os intrusos?' : 'Quem é o intruso?'),
       h('p', { class: 'sub' }, s.impostorCount === 2 ? 'São 2 intrusos: vote em quem você mais suspeita. Para vencer, a sala precisa pegar os dois.'
@@ -808,6 +842,7 @@ function voteScreen() {
           h('span', { class: 'tick' }, icon('check')), av(p.avatar, 64), h('span', { class: 'nm' }, p.name), h('small', { 'data-raw': '' }, clueOf(p.id)))),
         s.maybeNone ? h('button', { type: 'button', class: 'vcard', 'data-act': 'vote', 'data-id': NINGUEM, 'aria-pressed': String(s.myVote === NINGUEM), 'data-key': NINGUEM },
           h('span', { class: 'tick' }, icon('check')), h('span', { class: 'ninguem', 'aria-hidden': 'true' }, '👻'), h('span', { class: 'nm' }, 'Ninguém'), h('small', {}, 'Não tem intruso!')) : null)),
+    isHost() && s.voted.length ? h('button', { class: 'btn ghost small', type: 'button', 'data-act': 'endVote', 'data-key': 'endVote' }, 'Encerrar votação agora') : null,
     reactionBar(),
     h('section', { class: 'panel' },
       h('h2', {}, 'Conversa'),
@@ -894,7 +929,7 @@ function resultScreen() {
       h('div', { class: 'facts' }, h('span', { class: 'fact' }, (s.pergunta ? (sem ? 'Pergunta: ' : 'Pergunta da turma: ') : s.altWord && !sem ? 'Palavra da turma: ' : 'Palavra: ') + s.word),
         s.altWord && !sem ? h('span', { class: 'fact' }, (s.pergunta ? 'Pergunta do intruso: ' : 'Palavra do intruso: ') + s.altWord) : null,
         (r.out || []).length ? h('span', { class: 'fact' }, 'Eliminados: ' + r.out.map((id) => P(id).name).join(', ')) : null,
-        guesses.map(([pid, g]) => h('span', { class: 'fact ' + (nz(g) === nz(s.word) ? 'ok' : 'no'), 'data-key': 'g' + pid }, `Palpite de ${P(pid).name}: ${g}`))),
+        guesses.map(([pid, g]) => h('span', { class: 'fact ' + ((r.acertos ? r.acertos.includes(pid) : nz(g) === nz(s.word)) ? 'ok' : 'no'), 'data-key': 'g' + pid }, `Palpite de ${P(pid).name}: ${g}`))),
       h('p', { class: 'sub' }, why)),
     votes.length ? h('section', { class: 'panel flat' }, h('h2', {}, 'Votos'),
       votes.map(([voter, target]) => h('div', { class: 'vrow', 'data-key': voter },
@@ -904,8 +939,18 @@ function resultScreen() {
     isHost()
       ? [h('button', { class: 'btn', type: 'button', 'data-act': 'toggleTimes', 'aria-expanded': String(showTimes) }, showTimes ? 'Fechar ajuste de tempos' : 'Ajustar tempos da próxima rodada'),
         showTimes ? h('section', { class: 'panel flat' }, settingsPanel(false)) : null,
+        kickPanel(),
         h('button', { class: 'btn primary', type: 'button', 'data-act': 'next' }, r.last ? 'Ver resultado final' : `Próxima rodada (${s.matchRound + 1} de ${s.settings.total})`)]
       : h('p', { class: 'sub', style: 'text-align:center' }, `Aguardando ${P(s.hostId).name}`));
+}
+
+// Entre as rodadas o anfitrião pode tirar quem sumiu ou está atrapalhando
+function kickPanel() {
+  const outros = state.players.filter((p) => p.id !== state.you);
+  if (!outros.length) return null;
+  return h('details', { class: 'panel flat kicks', 'data-key': 'kicks' }, h('summary', {}, 'Tirar alguém da sala'),
+    h('div', { class: 'chips' }, outros.map((p) => h('button', { class: 'btn small', type: 'button', 'data-act': 'kick', 'data-id': p.id, 'data-key': 'k' + p.id,
+      'aria-label': `Tirar ${p.name}` }, av(p.avatar, 24), ` ${p.name} ×`))));
 }
 
 const AWARDS = [
@@ -1090,8 +1135,12 @@ const ACT = {
   category: (el) => act('category', { value: el.dataset.v }),
   setting: (el) => act('settings', { key: el.dataset.k, value: Number(el.dataset.v) }),
   toggleTimes: () => { showTimes = !showTimes; render(); },
+  toggleCats: () => { showCats = !showCats; render(); },
+  toggleMais: () => { showMais = !showMais; render(); },
   start: () => { Snd.unlock(); act('start'); },
   skip: () => act('skip'),
+  skipTurn: () => act('skipTurn'),
+  endVote: () => act('endVote'),
   addBot: () => act('addBot'),
   presentear: () => Monet.rewarded(() => { act('presente'); toast('🎁 Você presenteou a sala! Pacotes liberados por 3 horas.', true); },
     () => toast('Sem anúncio agora. Tente de novo em instantes.')),
@@ -1101,7 +1150,7 @@ const ACT = {
     Momentos.compartilhar({ titulo: '🕵️ Intruso', destaque: `${tops.map((p) => p.name).join(' e ')} ${tops.length > 1 ? 'venceram' : 'venceu'}!`,
       linhas, avatares: tops.map((p) => p.avatar), fotoBase: FOTO_BASE, cor1: '#8FE3C4', cor2: '#0E7A56' }, toast).catch((e) => toast(e.message || 'Não consegui gravar o vídeo.'));
   },
-  kick: (el) => act('kick', { id: el.dataset.id }),
+  kick: (el) => { if (state.phase !== 'lobby' && !confirm(I18N.tr('Tirar esta pessoa da sala?'))) return; act('kick', { id: el.dataset.id }); },
   tv: () => { showTv = !showTv; render(); },
   festa: () => act('festa'),
   prenda: () => act('prenda'),
