@@ -94,7 +94,7 @@ function locSetup() {
         : loc.similar ? 'O intruso recebe uma palavra parecida e pode nem perceber que é o intruso.' : 'O intruso não recebe palavra nenhuma, só a categoria.'),
       h('div', { class: 'setrow' }, h('p', { class: 'setlbl' }, 'Como dar a dica'),
         h('div', { class: 'chips' }, chip('locMimica', 0, Number(!!loc.mimica), '🗣️ Falando'), chip('locMimica', 1, Number(!!loc.mimica), '🤸 Mímica'))),
-      h('p', { class: 'hint' }, loc.mimica ? 'Ninguém fala: cada um faz uma mímica que lembre a palavra. O intruso imita sem saber o que é. Ótimo com criança!' : 'Cada um fala uma palavra que lembre a sua.'),
+      h('p', { class: 'hint' }, loc.mimica ? 'Ninguém fala: cada um faz uma mímica que lembre a palavra. O intruso imita sem saber o que é. Risada garantida!' : 'Cada um fala uma palavra que lembre a sua.'),
       h('div', { class: 'setrow' }, h('p', { class: 'setlbl' }, 'Tamanho da partida'),
         h('div', { class: 'chips' }, [5, 10, 20].map((v) => chip('locTotal', v, loc.total, `${v} rodadas`))))),
     h('button', { class: 'btn primary', type: 'button', 'data-act': 'locStart', disabled: n < 3 },
