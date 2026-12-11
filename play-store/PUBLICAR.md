@@ -40,7 +40,7 @@ As compras só funcionam em app enviado ao Play (teste interno serve) e com cont
 - Textos: `TEXTOS-DA-LOJA.md`. Ícone: `graficos/icone-512.png`. Gráfico: `graficos/grafico-recursos-1024x500.png`. Capturas: pasta `capturas/` (tiradas no computador com fonte reserva; refaça no celular com a fonte real se quiser).
 - **Política de privacidade (URL):** `https://SEU-SERVIDOR/privacidade.html`.
 - **Segurança dos dados (Data safety):** declare coleta de: nome de usuário (visível a outros jogadores, funcionalidade do app), identificadores de dispositivo ou outros (AdMob, publicidade), compras. Dados em trânsito criptografados. Marque que o app contém **anúncios** e **compras no app**.
-- **Público-alvo:** 13 anos ou mais (não marque "crianças"; isso exigiria regras bem mais rígidas de anúncios).
+- **Público-alvo:** 13 anos ou mais (não marque "crianças"; isso exigiria regras bem mais rígidas de anúncios). Ficha, capturas e personagens não podem parecer feitos para crianças: em dez/2026 o Google recusou por isso.
 - **Classificação de conteúdo:** responda o questionário (chat entre usuários: sim).
 
 ## 7. Antes de ir para produção

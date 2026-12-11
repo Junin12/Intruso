@@ -1,4 +1,20 @@
-# Atualizar o Intruso na Play Store (versão 4 · 1.2.0)
+# Atualizar o Intruso na Play Store (versão 5 · 1.2.1)
+
+**Versão 1.2.1 (dez/2026), depois da recusa de 08/12 ("Target Age Groups and Audience: Inaccurate Target Audience"):**
+o Google achou que o app parecia feito para crianças (bichinhos fofos, "ótimo com criança", "para todas as idades") com o público-alvo declarado 13+.
+Mudou: 20 personagens adultos (convidados da festa) no lugar dos bichinhos, textos do jogo e da ficha sem apelo infantil, capturas novas,
+política de privacidade dizendo que o jogo não é direcionado a crianças e o link de convite só em wiapps.com.br (o www redireciona e quebrava a verificação).
+Nome da versão no Play Console: `5 (1.2.1)`. No `assinar.ps1`, troque para `1.2.1` / `v5`.
+
+### Antes de reenviar (Play Console)
+1. **Política › Conteúdo do app › Público-alvo e conteúdo:** faixas **13–15, 16–17 e 18+** (nenhuma abaixo de 13). Se perguntar se o app pode atrair crianças, responda **Não**.
+2. **Presença na loja › Página principal da loja:** troque as 6 capturas pelas novas de `play-store/capturas/` e cole as descrições novas de `TEXTOS-DA-LOJA.md` (PT, e também EN e ES nas traduções).
+3. **Política de privacidade:** suba o `site-wiapps/intruso/privacidade.html` novo para o cPanel.
+4. Envie o `.aab` 1.2.1 (v5) para produção no lugar da 1.2.0 e mande para revisão. Se perguntar o que mudou, diga que o público-alvo é 13+ e que os elementos que podiam atrair crianças foram retirados da ficha e do app.
+
+---
+
+Histórico: versão 4 · 1.2.0 (recusada)
 
 **Versão 1.2.0 (dez/2026):** telas novas (anfitrião pula a vez, encerra a votação e tira jogador; sala de espera mais curta).
 Os botões novos chamam ações novas do servidor, então o servidor (`vila-sossego`) tem que estar atualizado **antes** do app chegar às pessoas.
